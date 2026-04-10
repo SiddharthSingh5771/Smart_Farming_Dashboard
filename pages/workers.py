@@ -49,7 +49,7 @@ def page_workers():
         kpi_card(
             "Pending Tasks",
             "12",
-            "▼ -3",
+            "▼ 3",
             "amber",
             ""
         )

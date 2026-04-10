@@ -514,9 +514,19 @@ def page_plantation():
                 )
 
                 if uploaded_file:
-                    image = Image.open(uploaded_file)
-                    st.image(image, caption="Uploaded Leaf Image", use_container_width=True)
-                    spacer(8)
+                    # Clear previous result if new file is detected
+                    if "last_uploaded" not in st.session_state or st.session_state["last_uploaded"] != uploaded_file.name:
+                        if 'disease_result' in st.session_state:
+                            del st.session_state['disease_result']
+                        st.session_state["last_uploaded"] = uploaded_file.name
+
+                    try:
+                        image = Image.open(uploaded_file)
+                        st.image(image, caption="Uploaded Leaf Image", use_container_width=True)
+                        spacer(8)
+                    except Exception as e:
+                        st.error(f"Error opening image: {str(e)}")
+                        uploaded_file = None
 
                     if st.button("🔍 Analyze for Disease", use_container_width=True):
                         with st.spinner("Analyzing leaf image..."):

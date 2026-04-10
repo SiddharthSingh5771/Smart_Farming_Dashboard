@@ -29,6 +29,19 @@ COLOR_SCHEME = {
 # TITLE COMPONENTS - USING NATIVE STREAMLIT
 # =============================================================================
 
+def card_start(title, icon=""):
+    """Render the start of a custom card div."""
+    st.markdown(f'''
+        <div class="card">
+            <div class="card-header">{icon} {title}</div>
+    ''', unsafe_allow_html=True)
+
+
+def card_end():
+    """Render the end of a custom card div."""
+    st.markdown('</div>', unsafe_allow_html=True)
+
+
 def page_title(title, subtitle="", show_live=False):
     """Render a page title using native Streamlit components."""
     

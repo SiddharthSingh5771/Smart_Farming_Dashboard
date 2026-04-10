@@ -42,7 +42,7 @@ def page_finance():
         kpi_card(
             "Total Expenses (YTD)",
             "$82,400",
-            "▼ +5% due to fertilizer costs",
+            "▲ +5% due to fertilizer costs",
             "red",
             ""
         )

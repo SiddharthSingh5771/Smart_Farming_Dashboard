@@ -88,10 +88,10 @@ class WeatherService:
             }
             
         except requests.exceptions.RequestException as e:
-            print(f"Weather API Error: {e}")
+            logger.error(f"Weather API Error: {e}")
             return None
         except KeyError as e:
-            print(f"Data parsing error: {e}")
+            logger.error(f"Data parsing error: {e}")
             return None
     
     def get_forecast(self, lat, lon):
@@ -155,7 +155,7 @@ class WeatherService:
             return result[:7]
             
         except Exception as e:
-            print(f"Forecast API Error: {e}")
+            logger.error(f"Forecast API Error: {e}")
             return None
     
     def get_weather_emoji(self, condition):

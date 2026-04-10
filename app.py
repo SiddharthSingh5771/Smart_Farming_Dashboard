@@ -420,20 +420,28 @@ def top_header():
 # SIDEBAR NAVIGATION
 # =============================================================================
 
+@st.cache_data
+def get_base64_logo():
+    """Reads and encodes the logo image for efficient rendering."""
+    try:
+        with open("logo.png", "rb") as f:
+            return __import__("base64").b64encode(f.read()).decode()
+    except FileNotFoundError:
+        return None
+
 with st.sidebar:
     # Logo
-    try:
+    logo_b64 = get_base64_logo()
+    if logo_b64:
         st.markdown(
-            """
+            f"""
             <div style="text-align:center; margin-top:-45px; margin-bottom:-12px;">
-                <img src="data:image/png;base64,{}" style="width:100%; max-width:260px;">
+                <img src="data:image/png;base64,{logo_b64}" style="width:100%; max-width:260px;">
             </div>
-            """.format(
-                __import__("base64").b64encode(open("logo.png", "rb").read()).decode()
-            ),
+            """,
             unsafe_allow_html=True
         )
-    except FileNotFoundError:
+    else:
         st.markdown(
             f"""
             <div style="text-align:center; padding:20px 0; margin-bottom:10px;">
