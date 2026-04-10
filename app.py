@@ -73,238 +73,13 @@ st.set_page_config(
 # =============================================================================
 # CUSTOM CSS STYLING
 # =============================================================================
-st.markdown(
-    f"""
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-    @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css");
 
-    html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {{
-        font-family: 'Inter', sans-serif;
-    }}
+def load_css(file_path):
+    with open(file_path) as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-    input, select, textarea, button {{
-        font-family: 'Inter', sans-serif;
-    }}
-
-    header[data-testid="stHeader"] {{
-        background: transparent;
-    }}
-
-    footer {{
-        visibility: hidden;
-    }}
-
-    .stDeployButton {{
-        display: none;
-    }}
-
-    div[data-testid="stDecoration"] {{
-        visibility: hidden;
-        height: 0px;
-        display: none;
-    }}
-
-    [data-testid="stAppViewContainer"] {{
-        background: radial-gradient(120% 120% at 50% 10%, {COLOR_SCHEME["bg1"]} 0%, {COLOR_SCHEME["bg0"]} 50%, #000000 100%);
-        color: {COLOR_SCHEME["text"]};
-    }}
-
-    .block-container {{
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-        max-width: 1400px;
-    }}
-
-    section[data-testid="stSidebar"] {{
-        background: transparent !important;
-        border-right: 1px solid {COLOR_SCHEME["border"]};
-    }}
-
-    section[data-testid="stSidebar"] > div {{
-        background: transparent !important;
-    }}
-
-    section[data-testid="stSidebar"] * {{
-        color: {COLOR_SCHEME["text"]};
-    }}
-
-    [data-testid="stSidebarContent"] {{
-        background: transparent !important;
-    }}
-
-    /* Hide default Streamlit sidebar navigation */
-    [data-testid="stSidebarNav"] {{
-        display: none !important;
-    }}
-
-    ::-webkit-scrollbar {{
-        width: 8px;
-        height: 8px;
-    }}
-
-    ::-webkit-scrollbar-track {{
-        background: {COLOR_SCHEME["bg0"]};
-    }}
-
-    ::-webkit-scrollbar-thumb {{
-        background: {COLOR_SCHEME["border"]};
-        border-radius: 4px;
-    }}
-
-    .stTextInput input, .stDateInput input, .stSelectbox select, .stNumberInput input {{
-        background: rgba(255,255,255,0.03) !important;
-        color: {COLOR_SCHEME["text"]} !important;
-        border: 1px solid {COLOR_SCHEME["border"]} !important;
-        border-radius: 12px !important;
-        height: 42px !important;
-    }}
-
-    .stButton>button, .stDownloadButton>button {{
-        background: linear-gradient(135deg, #166534 0%, #15803d 100%) !important;
-        border: 1px solid rgba(255,255,255,0.1) !important;
-        color: #f0fdf4 !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-        height: 42px !important;
-    }}
-
-    .stButton>button:hover {{
-        background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
-        transform: translateY(-2px);
-    }}
-
-    .card {{
-        background: rgba(30, 41, 59, 0.4);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 20px;
-        padding: 18px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        height: auto !important;
-        min-height: 0 !important;
-        display: inline-block;
-        width: 100%;
-        align-self: flex-start !important;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        animation: fadeIn 0.5s ease-out forwards;
-    }}
-
-    .card:hover {{
-        transform: translateY(-5px);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-        border-color: rgba(255,255,255,0.2);
-    }}
-
-    div[data-testid="column"] > div {{
-        height: auto !important;
-        align-self: flex-start !important;
-    }}
-
-    .card-title {{
-        font-weight: 700;
-        color: {COLOR_SCHEME["title"]};
-        font-size: 1.1rem;
-        margin-bottom: 12px;
-    }}
-
-    .section-title {{
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: {COLOR_SCHEME["title"]};
-        margin: 20px 0 14px 0;
-    }}
-
-    .card-header {{
-        font-size: 1rem;
-        font-weight: 600;
-        color: {COLOR_SCHEME["title"]};
-        margin-bottom: 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid {COLOR_SCHEME["border"]};
-    }}
-
-    .kpi {{
-        font-size: 2.25rem;
-        font-weight: 800;
-        color: {COLOR_SCHEME["title"]};
-        line-height: 1.2;
-    }}
-
-    .sub {{
-        font-size: 0.875rem;
-        color: {COLOR_SCHEME["muted"]};
-        margin-top: 4px;
-    }}
-
-    .badge {{
-        display: inline-flex;
-        align-items: center;
-        padding: 4px 12px;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        border: 1px solid rgba(255,255,255,0.1);
-        text-transform: uppercase;
-    }}
-
-    .b-green {{ background: rgba(34,197,94,0.15); color: #86efac; border-color: rgba(34,197,94,0.2); }}
-    .b-red {{ background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.2); }}
-    .b-amber {{ background: rgba(245,158,11,0.15); color: #fcd34d; border-color: rgba(245,158,11,0.2); }}
-    .b-gray {{ background: rgba(148,163,184,0.15); color: #e2e8f0; border-color: rgba(148,163,184,0.2); }}
-    .b-blue {{ background: rgba(59,130,246,0.15); color: #93c5fd; border-color: rgba(59,130,246,0.2); }}
-
-    .stTabs [data-baseweb="tab-list"] {{
-        gap: 8px;
-        background-color: transparent;
-        border-bottom: 1px solid {COLOR_SCHEME["border"]};
-    }}
-
-    .stTabs [data-baseweb="tab"] {{
-        height: 50px;
-        background-color: transparent;
-        border: none;
-        color: {COLOR_SCHEME["muted"]};
-        font-weight: 600;
-    }}
-
-    .stTabs [aria-selected="true"] {{
-        color: {COLOR_SCHEME["green"]} !important;
-        border-bottom: 2px solid {COLOR_SCHEME["green"]} !important;
-    }}
-
-    .live-indicator {{
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        background: rgba(34,197,94,0.15);
-        border-radius: 20px;
-        font-size: 0.75rem;
-        color: #86efac;
-    }}
-
-    .live-dot {{
-        width: 8px;
-        height: 8px;
-        background: #22c55e;
-        border-radius: 50%;
-        animation: pulse 2s infinite;
-    }}
-
-    @keyframes pulse {{
-        0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.5; }}
-    }}
-
-    @keyframes fadeIn {{
-        from {{ opacity: 0; transform: translateY(10px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+# Load the modern design system
+load_css("style.css")
 
 
 # =============================================================================
@@ -402,14 +177,12 @@ def top_header():
     with c5:
         st.markdown(
             f"""
-            <div style="display:flex; align-items:center; gap:10px; justify-content:flex-end;">
-                <div style="text-align:right;">
-                    <div style="font-weight:700; color:{COLOR_SCHEME["title"]}; font-size:0.9rem;">Farm Manager</div>
-                    <div style="font-size:0.7rem; color:{COLOR_SCHEME["muted"]};">Administrator</div>
+            <div class="profile-pill">
+                <div class="profile-info">
+                    <div class="profile-name">Farm Manager</div>
+                    <div class="profile-role">Administrator</div>
                 </div>
-                <div style="width:34px; height:34px; background:linear-gradient(135deg, #22c55e, #16a34a);
-                            border-radius:50%; display:flex; align-items:center; justify-content:center;
-                            font-weight:600; color:white; font-size:0.8rem;">FM</div>
+                <div class="profile-avatar">FM</div>
             </div>
             """,
             unsafe_allow_html=True,

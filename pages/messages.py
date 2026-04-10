@@ -77,25 +77,15 @@ def page_messages():
 
         for name, initials, preview, time_ago, unread, color in contacts:
             is_active = st.session_state["active_contact"] == name
-            bg = "rgba(34,197,94,0.08)" if is_active else "transparent"
-            border = f"border-left:3px solid {COLOR_SCHEME['green']};" if is_active else "border-left:3px solid transparent;"
+            active_class = "active" if is_active else ""
             weight = "700" if unread else "400"
-            dot_html = (
-                f'<span style="width:8px;height:8px;background:{COLOR_SCHEME["green"]};'
-                f'border-radius:50%;display:inline-block;flex-shrink:0;"></span>'
-                if unread else '<span style="width:8px;height:8px;display:inline-block;flex-shrink:0;"></span>'
-            )
+            dot_html = '<div class="avatar-unread-dot"></div>' if unread else '<div style="width:8px;"></div>'
 
             st.markdown(
                 f"""
-                <div style="display:flex;align-items:center;gap:10px;padding:10px 8px;
-                            border-bottom:1px solid rgba(255,255,255,0.05);
-                            background:{bg};{border}border-radius:0 8px 8px 0;
-                            margin-bottom:2px;">
+                <div class="inbox-item {active_class}">
                     {dot_html}
-                    <div style="width:36px;height:36px;background:{color};border-radius:50%;
-                                display:flex;align-items:center;justify-content:center;
-                                font-weight:700;color:white;font-size:0.75rem;flex-shrink:0;">
+                    <div class="avatar-circle" style="background:{color};">
                         {initials}
                     </div>
                     <div style="flex:1;min-width:0;">
@@ -126,11 +116,8 @@ def page_messages():
             # Chat header
             st.markdown(
                 f"""
-                <div class="card" style="padding:14px 18px;margin-bottom:12px;
-                            display:flex;align-items:center;gap:12px;">
-                    <div style="width:44px;height:44px;background:{color};border-radius:50%;
-                                display:flex;align-items:center;justify-content:center;
-                                font-weight:700;color:white;font-size:0.9rem;">
+                <div class="card chat-header">
+                    <div class="avatar-circle" style="width:44px;height:44px;background:{color};font-size:0.9rem;">
                         {initials}
                     </div>
                     <div>
@@ -177,28 +164,24 @@ def page_messages():
             for sender, text, ts in thread:
                 if sender == "me":
                     chat_html += f"""
-                    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-                        <div style="max-width:70%;background:linear-gradient(135deg,#166534,#15803d);
-                                    border-radius:16px 16px 4px 16px;padding:10px 14px;">
-                            <div style="color:#f0fdf4;font-size:0.88rem;">{text}</div>
-                            <div style="font-size:0.68rem;color:rgba(240,253,244,0.6);margin-top:4px;text-align:right;">{ts}</div>
+                    <div style="display:flex;justify-content:flex-end;">
+                        <div class="message-bubble message-me">
+                            <div class="message-text" style="color:#f0fdf4;">{text}</div>
+                            <div class="message-time" style="color:rgba(240,253,244,0.6);text-align:right;">{ts}</div>
                         </div>
                     </div>"""
                 else:
                     chat_html += f"""
-                    <div style="display:flex;justify-content:flex-start;margin-bottom:10px;">
-                        <div style="max-width:70%;background:rgba(255,255,255,0.07);
-                                    border:1px solid rgba(255,255,255,0.1);
-                                    border-radius:16px 16px 16px 4px;padding:10px 14px;">
-                            <div style="color:{COLOR_SCHEME['text']};font-size:0.88rem;">{text}</div>
-                            <div style="font-size:0.68rem;color:{COLOR_SCHEME['muted']};margin-top:4px;">{ts}</div>
+                    <div style="display:flex;justify-content:flex-start;">
+                        <div class="message-bubble message-them">
+                            <div class="message-text">{text}</div>
+                            <div class="message-time">{ts}</div>
                         </div>
                     </div>"""
 
             st.markdown(
                 f"""
-                <div class="card" style="min-height:300px;padding:16px;margin-bottom:12px;
-                            overflow-y:auto;max-height:340px;">
+                <div class="card chat-container">
                     {chat_html}
                 </div>
                 """,
@@ -220,10 +203,10 @@ def page_messages():
         else:
             st.markdown(
                 f"""
-                <div class="card" style="text-align:center;padding:80px 20px;min-height:400px;
-                            display:flex;flex-direction:column;justify-content:center;align-items:center;">
-                    <div style="font-size:4rem;margin-bottom:15px;">💬</div>
-                    <div style="font-size:1.2rem;color:{COLOR_SCHEME['title']};margin-bottom:10px;">
+                <div class="card" style="min-height:400px; display:flex; flex-direction:column;
+                            justify-content:center; align-items:center; text-align:center; padding:80px 20px;">
+                    <div style="font-size:4rem; margin-bottom:15px;">💬</div>
+                    <div style="font-size:1.2rem; color:{COLOR_SCHEME['title']}; margin-bottom:10px;">
                         Select a Conversation
                     </div>
                     <div style="color:{COLOR_SCHEME['muted']};">

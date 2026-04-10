@@ -168,48 +168,35 @@ def page_plantation():
         # --- HERO BANNER ---
         st.markdown(
             f"""
-            <div style="
-                background: linear-gradient(135deg, rgba(22,101,52,0.4) 0%, rgba(21,128,61,0.2) 50%, rgba(15,23,42,0.3) 100%);
-                border: 1px solid rgba(34,197,94,0.3);
-                border-radius: 20px;
-                padding: 28px 32px;
-                margin-bottom: 24px;
-                position: relative;
-                overflow: hidden;
-            ">
-                <div style="position:absolute;top:-20px;right:-20px;font-size:8rem;opacity:0.06;">🌲</div>
-                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;">
-                    <div style="display:flex; align-items:center; gap:16px;">
-                        <div style="font-size:3rem;">🌲</div>
-                        <div>
-                            <div style="font-size:1.4rem; font-weight:800; color:{COLOR_SCHEME['title']};">
-                                AI Crop Recommendation
-                            </div>
-                            <div style="color:{COLOR_SCHEME['muted']}; font-size:0.9rem; margin-top:4px;">
-                                Random Forest Classifier · Trained on {CROP_DATASET_SIZE:,} agricultural records
-                            </div>
+            <div class="hero-card">
+                <div class="hero-icon-bg">🌲</div>
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div style="font-size:3rem;">🌲</div>
+                    <div>
+                        <div style="font-size:1.4rem; font-weight:800; color:{COLOR_SCHEME['title']};">
+                            AI Crop Recommendation
+                        </div>
+                        <div style="color:{COLOR_SCHEME['muted']}; font-size:0.9rem; margin-top:4px;">
+                            Random Forest Classifier · Trained on {CROP_DATASET_SIZE:,} agricultural records
                         </div>
                     </div>
-                    <div style="display:flex; gap:24px; flex-wrap:wrap;">
-                        <div style="text-align:center; background:rgba(34,197,94,0.1);
-                                    border:1px solid rgba(34,197,94,0.2); border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['green']};">
-                                {CROP_MODEL_ACCURACY}%
-                            </div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Test Accuracy</div>
+                </div>
+                <div style="display:flex; gap:24px; flex-wrap:wrap;">
+                    <div class="stat-box highlight">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['green']};">
+                            {CROP_MODEL_ACCURACY}%
                         </div>
-                        <div style="text-align:center; background:rgba(255,255,255,0.05);
-                                    border:1px solid {COLOR_SCHEME['border']}; border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">
-                                {CROP_MODEL_CLASSES}
-                            </div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Crop Classes</div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Test Accuracy</div>
+                    </div>
+                    <div class="stat-box">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">
+                            {CROP_MODEL_CLASSES}
                         </div>
-                        <div style="text-align:center; background:rgba(255,255,255,0.05);
-                                    border:1px solid {COLOR_SCHEME['border']}; border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">7</div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Input Features</div>
-                        </div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Crop Classes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">7</div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Input Features</div>
                     </div>
                 </div>
             </div>
@@ -224,12 +211,8 @@ def page_plantation():
             with col_form:
                 st.markdown(
                     f"""
-                    <div style="background:rgba(34,197,94,0.05); border:1px solid rgba(34,197,94,0.15);
-                                border-radius:16px; padding:20px 22px; margin-bottom:16px;">
-                        <div style="font-size:1rem; font-weight:700; color:{COLOR_SCHEME['title']};
-                                    margin-bottom:16px; display:flex; align-items:center; gap:8px;">
-                            🌱 Enter Soil & Climate Data
-                        </div>
+                    <div class="input-header">
+                        🌱 Enter Soil & Climate Data
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -317,10 +300,7 @@ def page_plantation():
 
                     st.markdown(
                         f"""
-                        <div style="background:linear-gradient(135deg,rgba(22,101,52,0.35) 0%,rgba(15,23,42,0.4) 100%);
-                                    border:2px solid rgba(34,197,94,0.4); border-radius:20px;
-                                    padding:40px 30px; text-align:center; margin-bottom:20px;
-                                    animation: fadeIn 0.5s ease-out;">
+                        <div class="result-card">
                             <div style="font-size:5rem; margin-bottom:12px;">{emoji}</div>
                             <div style="font-size:0.85rem; color:{COLOR_SCHEME['muted']}; margin-bottom:8px;
                                         text-transform:uppercase; letter-spacing:1px;">
@@ -393,15 +373,14 @@ def page_plantation():
                                         margin-bottom:14px;">
                                 🌍 22 Crops This Model Can Predict
                             </div>
-                            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px;">
+                            <div class="grid-4">
                         """,
                         unsafe_allow_html=True,
                     )
                     crop_grid_html = ""
                     for emoji, name in ALL_CROPS:
                         crop_grid_html += f"""
-                        <div style="background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.12);
-                                    border-radius:10px; padding:8px 6px; text-align:center;">
+                        <div class="grid-item">
                             <div style="font-size:1.3rem;">{emoji}</div>
                             <div style="font-size:0.68rem; color:{COLOR_SCHEME['muted']}; margin-top:3px;">{name}</div>
                         </div>"""
@@ -437,48 +416,35 @@ def page_plantation():
         # --- HERO BANNER ---
         st.markdown(
             f"""
-            <div style="
-                background: linear-gradient(135deg, rgba(245,158,11,0.25) 0%, rgba(239,68,68,0.1) 50%, rgba(15,23,42,0.3) 100%);
-                border: 1px solid rgba(245,158,11,0.3);
-                border-radius: 20px;
-                padding: 28px 32px;
-                margin-bottom: 24px;
-                position: relative;
-                overflow: hidden;
-            ">
-                <div style="position:absolute;top:-20px;right:-20px;font-size:8rem;opacity:0.06;">🧠</div>
-                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;">
-                    <div style="display:flex; align-items:center; gap:16px;">
-                        <div style="font-size:3rem;">🧠</div>
-                        <div>
-                            <div style="font-size:1.4rem; font-weight:800; color:{COLOR_SCHEME['title']};">
-                                AI Plant Disease Detection
-                            </div>
-                            <div style="color:{COLOR_SCHEME['muted']}; font-size:0.9rem; margin-top:4px;">
-                                MobileNetV2 Transfer Learning · PlantVillage · {DISEASE_DATASET_SIZE:,} leaf images
-                            </div>
+            <div class="hero-card disease">
+                <div class="hero-icon-bg">🧠</div>
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div style="font-size:3rem;">🧠</div>
+                    <div>
+                        <div style="font-size:1.4rem; font-weight:800; color:{COLOR_SCHEME['title']};">
+                            AI Plant Disease Detection
+                        </div>
+                        <div style="color:{COLOR_SCHEME['muted']}; font-size:0.9rem; margin-top:4px;">
+                            MobileNetV2 Transfer Learning · PlantVillage · {DISEASE_DATASET_SIZE:,} leaf images
                         </div>
                     </div>
-                    <div style="display:flex; gap:24px; flex-wrap:wrap;">
-                        <div style="text-align:center; background:rgba(245,158,11,0.1);
-                                    border:1px solid rgba(245,158,11,0.25); border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['amber']};">
-                                {DISEASE_MODEL_ACCURACY}%
-                            </div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Val. Accuracy</div>
+                </div>
+                <div style="display:flex; gap:24px; flex-wrap:wrap;">
+                    <div class="stat-box" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.25);">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['amber']};">
+                            {DISEASE_MODEL_ACCURACY}%
                         </div>
-                        <div style="text-align:center; background:rgba(255,255,255,0.05);
-                                    border:1px solid {COLOR_SCHEME['border']}; border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">
-                                {DISEASE_MODEL_CLASSES}
-                            </div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Disease Classes</div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Val. Accuracy</div>
+                    </div>
+                    <div class="stat-box">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">
+                            {DISEASE_MODEL_CLASSES}
                         </div>
-                        <div style="text-align:center; background:rgba(255,255,255,0.05);
-                                    border:1px solid {COLOR_SCHEME['border']}; border-radius:14px; padding:12px 20px;">
-                            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">14</div>
-                            <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Plant Species</div>
-                        </div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Disease Classes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">14</div>
+                        <div style="font-size:0.72rem; color:{COLOR_SCHEME['muted']};">Plant Species</div>
                     </div>
                 </div>
             </div>
@@ -493,15 +459,8 @@ def page_plantation():
             with col_upload:
                 st.markdown(
                     f"""
-                    <div style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.15);
-                                border-radius:16px; padding:20px 22px; margin-bottom:16px;">
-                        <div style="font-size:1rem; font-weight:700; color:{COLOR_SCHEME['title']};
-                                    margin-bottom:4px;">
-                            📷 Upload Plant Leaf Image
-                        </div>
-                        <div style="font-size:0.78rem; color:{COLOR_SCHEME['muted']};">
-                            Supports JPG, PNG, JPEG · Max 200 MB
-                        </div>
+                    <div class="input-header" style="background:rgba(245,158,11,0.05); border-color:rgba(245,158,11,0.15);">
+                        📷 Upload Plant Leaf Image
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -570,11 +529,7 @@ def page_plantation():
 
                     st.markdown(
                         f"""
-                        <div style="background:linear-gradient(135deg,
-                                    {'rgba(34,197,94,0.15)' if is_healthy else 'rgba(239,68,68,0.15)'} 0%,
-                                    rgba(15,23,42,0.4) 100%);
-                                    border:2px solid {accent}40; border-radius:20px;
-                                    padding:36px 28px; text-align:center; margin-bottom:20px;">
+                        <div class="result-card {'disease-green' if is_healthy else 'disease-red'}">
                             <div style="font-size:4rem; margin-bottom:10px;">{icon}</div>
                             <div style="font-size:0.8rem; color:{COLOR_SCHEME['muted']}; margin-bottom:8px;
                                         text-transform:uppercase; letter-spacing:1px;">
@@ -587,10 +542,8 @@ def page_plantation():
                             <div style="margin-bottom:10px; font-size:0.82rem; color:{COLOR_SCHEME['muted']};">
                                 Confidence Score
                             </div>
-                            <div style="width:100%; height:18px; background:rgba(255,255,255,0.08);
-                                        border-radius:9px; overflow:hidden; margin-bottom:6px;">
-                                <div style="width:{conf_pct:.1f}%; height:100%; background:{accent};
-                                            border-radius:9px; transition:width 0.5s ease;"></div>
+                            <div class="custom-progress-bg">
+                                <div class="custom-progress-bar" style="width:{conf_pct:.1f}%; background:{accent};"></div>
                             </div>
                             <div style="font-size:1.4rem; font-weight:800; color:{accent};">
                                 {conf_pct:.1f}%
@@ -616,20 +569,17 @@ def page_plantation():
                                         margin-bottom:14px;">
                                 🌿 14 Plant Species This Model Covers
                             </div>
-                            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px;">
+                            <div class="grid-2">
                         """,
                         unsafe_allow_html=True,
                     )
                     species_html = ""
                     for emoji, name, conditions in PLANT_SPECIES:
                         species_html += f"""
-                        <div style="background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.12);
-                                    border-radius:10px; padding:10px 12px;
-                                    display:flex; align-items:center; gap:10px;">
+                        <div class="grid-item" style="display:flex; align-items:center; gap:10px; text-align:left; background:rgba(245,158,11,0.07); border-color:rgba(245,158,11,0.12);">
                             <div style="font-size:1.4rem;">{emoji}</div>
                             <div>
-                                <div style="font-size:0.85rem; font-weight:600;
-                                            color:{COLOR_SCHEME['title']};">{name}</div>
+                                <div style="font-size:0.85rem; font-weight:600; color:{COLOR_SCHEME['title']};">{name}</div>
                                 <div style="font-size:0.68rem; color:{COLOR_SCHEME['muted']};">{conditions}</div>
                             </div>
                         </div>"""

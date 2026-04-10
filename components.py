@@ -1,5 +1,6 @@
 # components.py
 # Reusable UI Components for Smart Farming Dashboard
+# ALL components rendered via CSS/HTML — no native Streamlit widgets for layout
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -26,7 +27,49 @@ COLOR_SCHEME = {
 
 
 # =============================================================================
-# TITLE COMPONENTS - USING NATIVE STREAMLIT
+# PAGE TITLE  (pure CSS gradient heading)
+# =============================================================================
+
+def page_title(title, subtitle="", show_live=False):
+    """Render a page title with gradient text and optional LIVE indicator."""
+    live_html = ""
+    if show_live:
+        live_html = """
+            <span class="live-indicator" style="margin-left:16px; vertical-align:middle;">
+                <span class="live-dot"></span> LIVE
+            </span>
+        """
+
+    subtitle_html = ""
+    if subtitle:
+        subtitle_html = f'<div style="font-size:0.85rem; color:{COLOR_SCHEME["muted"]}; margin-top:4px;">{subtitle}</div>'
+
+    st.markdown(f"""
+        <div style="margin-bottom:4px;">
+            <h1 style="margin:0; font-size:2rem; background:linear-gradient(to right,#4ade80,#22c55e);
+                       -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.2;
+                       display:inline-block;">
+                {title}
+            </h1>
+            {live_html}
+            {subtitle_html}
+        </div>
+    """, unsafe_allow_html=True)
+
+
+def section_title(title, icon=""):
+    """Render a section title via CSS."""
+    display_text = f"{icon} {title}" if icon else title
+    st.markdown(f'<div class="section-title">{display_text}</div>', unsafe_allow_html=True)
+
+
+def spacer(height=20):
+    """Add vertical spacing via CSS."""
+    st.markdown(f'<div style="height:{height}px;"></div>', unsafe_allow_html=True)
+
+
+# =============================================================================
+# CARD WRAPPERS
 # =============================================================================
 
 def card_start(title, icon=""):
@@ -40,47 +83,6 @@ def card_start(title, icon=""):
 def card_end():
     """Render the end of a custom card div."""
     st.markdown('</div>', unsafe_allow_html=True)
-
-
-def page_title(title, subtitle="", show_live=False):
-    """Render a page title using native Streamlit components."""
-    
-    # Title with gradient - use st.html() if available (Streamlit 1.33+)
-    try:
-        st.html(f'''
-            <h1 style="margin:0;font-size:2rem;background:linear-gradient(to right,#4ade80,#22c55e);
-                       -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2;">
-                {title}
-            </h1>
-        ''')
-    except AttributeError:
-        # Fallback for older Streamlit versions
-        st.markdown(f"## :green[{title}]")
-    
-    # Subtitle with optional LIVE indicator
-    if subtitle or show_live:
-        cols = st.columns([10, 1]) if show_live else [st.container()]
-        
-        if subtitle:
-            with cols[0] if show_live else cols[0]:
-                st.caption(subtitle)
-        
-        if show_live:
-            with cols[1]:
-                st.success("● LIVE", icon=None)
-
-
-def section_title(title, icon=""):
-    """Render a section title."""
-    display_text = f"{icon} {title}" if icon else title
-    st.subheader(display_text)
-
-
-def spacer(height=20):
-    """Add vertical spacing."""
-    st.write("")
-    if height > 30:
-        st.write("")
 
 
 # =============================================================================
@@ -108,7 +110,7 @@ def apply_dark_plotly(fig, height=320):
 
 
 # =============================================================================
-# CLOCK COMPONENT
+# CLOCK COMPONENT  (iframe — must stay as components.html)
 # =============================================================================
 
 def render_realtime_clock():
@@ -135,7 +137,7 @@ def render_realtime_clock():
                 border-radius: 16px;
                 border: 1px solid rgba(255,255,255,0.08);
                 backdrop-filter: blur(10px);
-                min-width: 280px;
+                min-width: 250px;
             }
             .date { font-size: 16px; font-weight: 500; color: #e2e8f0; margin-bottom: 4px; white-space: nowrap; }
             .time { font-size: 28px; font-weight: 800; color: #22c55e; letter-spacing: 0.5px; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -145,7 +147,7 @@ def render_realtime_clock():
     <body>
         <div class="clock-container">
             <div class="date" id="date">Loading...</div>
-            <div class="time" id="time">--:--:-- --</div>
+            <div class="time" id="time">🕐 --:--:-- --</div>
             <div class="day" id="day">Loading...</div>
         </div>
         <script>
@@ -170,68 +172,76 @@ def render_realtime_clock():
 
 
 # =============================================================================
-# KPI CARD - USING st.metric + st.container
+# KPI CARD  (pure CSS)
 # =============================================================================
 
 def kpi_card(title, value, badge_text="", badge_kind="gray", footer=""):
-    """Render a KPI card using native Streamlit components."""
-    
-    with st.container(border=True):
-        st.markdown(f"**{title}**")
-        st.markdown(f"### {value}")
-        
-        if badge_text:
-            badge_colors = {
-                "green": "🟢",
-                "red": "🔴", 
-                "amber": "🟡",
-                "blue": "🔵",
-                "gray": "⚪"
-            }
-            emoji = badge_colors.get(badge_kind, "⚪")
-            st.caption(f"{emoji} {badge_text}")
-        
-        if footer:
-            st.caption(footer)
+    """Render a KPI card using pure CSS."""
+    badge_html = ""
+    if badge_text:
+        badge_html = f'<span class="badge b-{badge_kind}">{badge_text}</span>'
+
+    footer_html = ""
+    if footer:
+        footer_html = f'<div class="kpi-footer">{footer}</div>'
+
+    st.markdown(f"""
+        <div class="kpi-card">
+            <div class="kpi-title">{title}</div>
+            <div class="kpi-value">{value}</div>
+            {badge_html}
+            {footer_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def metric_card(icon, value, label):
-    """Render a small metric card."""
-    with st.container(border=True):
-        st.markdown(f"<div style='text-align:center;'><span style='font-size:1.5rem;'>{icon}</span></div>", unsafe_allow_html=True)
-        st.markdown(f"<div style='text-align:center;font-weight:700;'>{value}</div>", unsafe_allow_html=True)
-        st.markdown(f"<div style='text-align:center;font-size:0.8rem;color:#888;'>{label}</div>", unsafe_allow_html=True)
+    """Render a small metric card using pure CSS."""
+    st.markdown(f"""
+        <div class="card" style="padding:14px 10px;">
+            <div class="metric-container">
+                <div class="metric-icon">{icon}</div>
+                <div class="metric-value">{value}</div>
+                <div class="metric-label">{label}</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 # =============================================================================
-# WEATHER COMPONENTS
+# WEATHER COMPONENTS  (pure CSS)
 # =============================================================================
 
 def weather_main_card(weather_data, weather_emoji):
-    """Render the main weather display card."""
-    with st.container(border=True):
-        col1, col2 = st.columns([3, 1])
-        
-        with col1:
-            st.caption(f"📍 {weather_data['city_name']}, {weather_data['country']} 🟢 Real-time")
-            
-            wcol1, wcol2 = st.columns([1, 3])
-            with wcol1:
-                st.markdown(f"<div style='font-size:4rem;'>{weather_emoji}</div>", unsafe_allow_html=True)
-            with wcol2:
-                st.markdown(f"### {weather_data['temperature']}°C")
-                st.caption(f"Feels like {weather_data['feels_like']}°C")
-                st.write(weather_data['description'])
-        
-        with col2:
-            st.caption("High / Low")
-            st.markdown(f"**{weather_data['temp_max']}° / {weather_data['temp_min']}°**")
+    """Render the main weather display card using pure CSS."""
+    st.markdown(f"""
+        <div class="weather-main-card">
+            <div class="weather-left">
+                <div class="weather-city">
+                    📍 {weather_data['city_name']}, {weather_data['country']}
+                    <span class="live-indicator" style="margin-left:8px;">
+                        <span class="live-dot"></span> Real-time
+                    </span>
+                </div>
+                <div class="weather-row">
+                    <div class="weather-emoji-large">{weather_emoji}</div>
+                    <div>
+                        <div class="weather-temp-large">{weather_data['temperature']}°C</div>
+                        <div class="weather-feels">Feels like {weather_data['feels_like']}°C</div>
+                        <div class="weather-desc">{weather_data['description']}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="weather-right">
+                <div class="weather-hilo-label">High / Low</div>
+                <div class="weather-hilo-value">{weather_data['temp_max']}° / {weather_data['temp_min']}°</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def weather_metrics_row(weather_data):
-    """Render a row of weather metric cards."""
-    cols = st.columns(6)
-    
+    """Render a row of weather metric cards using pure CSS."""
     metrics = [
         ("💧", f"{weather_data['humidity']}%", "Humidity"),
         ("💨", f"{weather_data['wind_speed']} km/h", "Wind"),
@@ -240,286 +250,356 @@ def weather_metrics_row(weather_data):
         ("🌅", weather_data['sunrise'], "Sunrise"),
         ("🌇", weather_data['sunset'], "Sunset"),
     ]
-    
-    for col, (icon, value, label) in zip(cols, metrics):
-        with col:
-            with st.container(border=True):
-                st.markdown(f"<div style='text-align:center;font-size:1.3rem;'>{icon}</div>", unsafe_allow_html=True)
-                st.markdown(f"<div style='text-align:center;font-weight:700;'>{value}</div>", unsafe_allow_html=True)
-                st.markdown(f"<div style='text-align:center;font-size:0.75rem;color:#888;'>{label}</div>", unsafe_allow_html=True)
+
+    cards_html = ""
+    for icon, value, label in metrics:
+        cards_html += f"""
+            <div class="weather-metric-card">
+                <div style="font-size:1.3rem; margin-bottom:4px;">{icon}</div>
+                <div class="metric-value" style="font-size:0.95rem;">{value}</div>
+                <div class="metric-label" style="font-size:0.72rem;">{label}</div>
+            </div>
+        """
+
+    st.markdown(f'<div class="grid-6">{cards_html}</div>', unsafe_allow_html=True)
 
 
 def weather_forecast_card(forecast_data, weather_service):
-    """Render the 7-day weather forecast card."""
+    """Render the 7-day weather forecast card using pure CSS."""
     now = datetime.now()
-    
-    with st.container(border=True):
-        st.markdown("**📊 7-Day Weather Forecast**")
-        
-        if forecast_data:
-            cols = st.columns(len(forecast_data[:7]))
-            
-            for col, day in zip(cols, forecast_data[:7]):
-                with col:
-                    is_today = day['date'] == now.strftime('%Y-%m-%d')
-                    day_emoji = weather_service.get_weather_emoji(day['description'])
-                    day_label = 'Today' if is_today else day['day_name']
-                    
-                    if is_today:
-                        st.success(day_label)
-                    else:
-                        st.caption(day_label)
-                    
-                    st.markdown(f"<div style='text-align:center;font-size:1.5rem;'>{day_emoji}</div>", unsafe_allow_html=True)
-                    st.markdown(f"<div style='text-align:center;'><b>{day['temp_max']}°</b> / {day['temp_min']}°</div>", unsafe_allow_html=True)
-                    st.caption(f"💧{day['rain_chance']}%")
+
+    days_html = ""
+    if forecast_data:
+        for day in forecast_data[:7]:
+            is_today = day['date'] == now.strftime('%Y-%m-%d')
+            day_emoji = weather_service.get_weather_emoji(day['description'])
+            day_label = 'Today' if is_today else day['day_name']
+            today_class = "today" if is_today else ""
+
+            days_html += f"""
+                <div class="forecast-day {today_class}">
+                    <div class="forecast-day-label">{day_label}</div>
+                    <div class="forecast-day-emoji">{day_emoji}</div>
+                    <div class="forecast-day-temps"><b>{day['temp_max']}°</b> / {day['temp_min']}°</div>
+                    <div class="forecast-day-rain">💧{day['rain_chance']}%</div>
+                </div>
+            """
+
+    st.markdown(f"""
+        <div class="forecast-card">
+            <div class="card-title">📊 7-Day Weather Forecast</div>
+            <div class="forecast-grid">{days_html}</div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def weather_alerts_card(alerts):
-    """Render weather alerts section."""
+    """Render weather alerts section using pure CSS."""
     if not alerts:
         return
-    
-    with st.container(border=True):
-        st.error("⚠️ **Weather Alerts**")
-        for alert in alerts:
-            st.caption(f"• {alert}")
+
+    alerts_html = "".join(f'<div style="font-size:0.82rem; color:{COLOR_SCHEME["muted"]}; margin-top:4px;">• {a}</div>' for a in alerts),
+    st.markdown(f"""
+        <div class="card">
+            <div class="alert-box error" style="margin-bottom:12px;">⚠️ <b>Weather Alerts</b></div>
+            {alerts_html[0] if isinstance(alerts_html, tuple) else alerts_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def farming_recommendations_card(recommendations):
-    """Render farming recommendations based on weather."""
+    """Render farming recommendations based on weather using pure CSS."""
     if not recommendations:
         return
-    
-    with st.container(border=True):
-        st.markdown("**🌾 Farming Recommendations**")
-        
-        activities = [
-            ("💧 Irrigation", recommendations['irrigation']),
-            ("🧪 Spraying", recommendations['spraying']),
-            ("🌾 Harvesting", recommendations['harvesting']),
-            ("🌱 Planting", recommendations['planting']),
-        ]
-        
-        for activity_name, data in activities:
-            col1, col2 = st.columns([3, 1])
-            with col1:
-                st.write(activity_name)
-                st.caption(data['advice'])
-            with col2:
-                status_colors = {'green': '🟢', 'amber': '🟡', 'red': '🔴'}
-                emoji = status_colors.get(data['color'], '⚪')
-                st.write(f"{emoji} {data['status']}")
-            
-            st.divider()
+
+    activities = [
+        ("💧 Irrigation", recommendations['irrigation']),
+        ("🧪 Spraying", recommendations['spraying']),
+        ("🌾 Harvesting", recommendations['harvesting']),
+        ("🌱 Planting", recommendations['planting']),
+    ]
+
+    rows_html = ""
+    for activity_name, data in activities:
+        status_colors = {'green': '#86efac', 'amber': '#fcd34d', 'red': '#fca5a5'}
+        status_color = status_colors.get(data['color'], '#e2e8f0')
+
+        rows_html += f"""
+            <div class="recommendation-row">
+                <div>
+                    <div class="rec-activity">{activity_name}</div>
+                    <div class="rec-advice">{data['advice']}</div>
+                </div>
+                <div class="rec-status" style="color:{status_color};">
+                    <span class="badge b-{data['color']}">{data['status']}</span>
+                </div>
+            </div>
+        """
+
+    st.markdown(f"""
+        <div class="card">
+            <div class="card-title">🌾 Farming Recommendations</div>
+            {rows_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def weather_not_configured_card():
-    """Render a card when weather API is not configured."""
-    with st.container(border=True):
-        st.warning("⚠️ **Weather API Not Configured**")
-        st.write("Add your OpenWeatherMap API key in `config.py` to enable real-time weather.")
+    """Render a card when weather API is not configured using pure CSS."""
+    st.markdown(f"""
+        <div class="card" style="text-align:center; padding:40px 20px;">
+            <div class="alert-box warning" style="display:inline-block;">
+                ⚠️ <b>Weather API Not Configured</b>
+            </div>
+            <div style="color:{COLOR_SCHEME['muted']}; margin-top:12px; font-size:0.88rem;">
+                Add your OpenWeatherMap API key in <code>config.py</code> to enable real-time weather.
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 # =============================================================================
-# CHART COMPONENTS
+# CHART COMPONENTS  (Plotly charts stay as st.plotly_chart; wrappers are CSS)
 # =============================================================================
 
 def field_health_map():
-    """Render the field health heatmap."""
-    with st.container(border=True):
-        st.markdown("**Field Health Map**")
-        
-        x_labels = [f"Sec {i}" for i in range(1, 13)]
-        y_labels = [f"Row {i}" for i in range(1, 9)]
-        z_data = np.random.rand(8, 12)
+    """Render the field health heatmap inside a CSS card."""
+    x_labels = [f"Sec {i}" for i in range(1, 13)]
+    y_labels = [f"Row {i}" for i in range(1, 9)]
+    z_data = np.random.rand(8, 12)
 
-        fig = go.Figure(data=go.Heatmap(
-            z=z_data,
-            x=x_labels,
-            y=y_labels,
-            colorscale=[[0, "#ef4444"], [0.5, "#f59e0b"], [1, "#22c55e"]],
-            showscale=False
-        ))
-        fig.update_layout(
-            height=300,
-            margin=dict(l=0, r=0, t=0, b=0),
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            xaxis=dict(showgrid=False, visible=False),
-            yaxis=dict(showgrid=False, visible=False)
-        )
-        
-        st.plotly_chart(fig, use_container_width=True)
-        
-        # Legend
-        lcol1, lcol2, lcol3 = st.columns(3)
-        lcol1.caption("🟢 Healthy")
-        lcol2.caption("🟡 Warning")
-        lcol3.caption("🔴 Critical")
+    fig = go.Figure(data=go.Heatmap(
+        z=z_data,
+        x=x_labels,
+        y=y_labels,
+        colorscale=[[0, "#ef4444"], [0.5, "#f59e0b"], [1, "#22c55e"]],
+        showscale=False
+    ))
+    fig.update_layout(
+        height=300,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor='rgba(0,0,0,0)',
+        plot_bgcolor='rgba(0,0,0,0)',
+        xaxis=dict(showgrid=False, visible=False),
+        yaxis=dict(showgrid=False, visible=False)
+    )
+
+    st.markdown('<div class="card"><div class="card-title">Field Health Map</div>', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown(f"""
+            <div style="display:flex; gap:16px; justify-content:center; font-size:0.78rem; color:{COLOR_SCHEME['muted']}; margin-top:8px;">
+                <span>🟢 Healthy</span>
+                <span>🟡 Warning</span>
+                <span>🔴 Critical</span>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def top_harvests_card():
-    """Render the top harvests list card."""
-    with st.container(border=True):
-        st.markdown("**Top Harvests**")
-        
-        items = [
-            ("Rice (Sona Masoori)", "2,400 kg", "▲ 12%", "green"),
-            ("Potato (Jyoti)", "1,850 kg", "▼ 5%", "red"),
-            ("Tomato (Hybrid)", "1,200 kg", "▲ 8%", "green"),
-            ("Wheat (Sharbati)", "900 kg", "▲ 2%", "green"),
-        ]
-        
-        for name, val, delta, color in items:
-            col1, col2 = st.columns([3, 1])
-            with col1:
-                st.write(name)
-                st.caption(val)
-            with col2:
-                if color == "green":
-                    st.success(delta)
-                else:
-                    st.error(delta)
-            st.divider()
+    """Render the top harvests list card using pure CSS."""
+    items = [
+        ("Rice (Sona Masoori)", "2,400 kg", "▲ 12%", "green"),
+        ("Potato (Jyoti)", "1,850 kg", "▼ 5%", "red"),
+        ("Tomato (Hybrid)", "1,200 kg", "▲ 8%", "green"),
+        ("Wheat (Sharbati)", "900 kg", "▲ 2%", "green"),
+    ]
+
+    rows_html = ""
+    for name, val, delta, color in items:
+        rows_html += f"""
+            <div class="harvest-row">
+                <div>
+                    <div class="harvest-name">{name}</div>
+                    <div class="harvest-value">{val}</div>
+                </div>
+                <span class="badge b-{color}">{delta}</span>
+            </div>
+        """
+
+    st.markdown(f"""
+        <div class="card">
+            <div class="card-title">Top Harvests</div>
+            {rows_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def yield_analysis_chart():
-    """Render the yield analysis area chart."""
-    with st.container(border=True):
-        st.markdown("**Yield Analysis**")
-        
-        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
-        y1 = [30, 40, 35, 50, 49, 60, 70]
-        y2 = [20, 25, 30, 28, 35, 40, 45]
+    """Render the yield analysis area chart inside a CSS card."""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"]
+    y1 = [30, 40, 35, 50, 49, 60, 70]
+    y2 = [20, 25, 30, 28, 35, 40, 45]
 
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(x=months, y=y1, fill='tozeroy', name='This Year', line=dict(color='#22c55e', width=3)))
-        fig.add_trace(go.Scatter(x=months, y=y2, fill='tozeroy', name='Last Year', line=dict(color='#94a3b8', width=2, dash='dot')))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=months, y=y1, fill='tozeroy', name='This Year', line=dict(color='#22c55e', width=3)))
+    fig.add_trace(go.Scatter(x=months, y=y2, fill='tozeroy', name='Last Year', line=dict(color='#94a3b8', width=2, dash='dot')))
 
-        fig = apply_dark_plotly(fig, height=250)
-        fig.update_layout(legend=dict(orientation="h", y=1.05, x=0))
-        
-        st.plotly_chart(fig, use_container_width=True)
+    fig = apply_dark_plotly(fig, height=250)
+    fig.update_layout(legend=dict(orientation="h", y=1.05, x=0))
+
+    st.markdown('<div class="card"><div class="card-title">Yield Analysis</div>', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def seed_stock_levels_card():
-    """Render the seed stock levels progress bars card."""
-    with st.container(border=True):
-        st.markdown("**Seed Stock Levels**")
-        
-        stocks = [
-            ("Tomato Seeds", 75),
-            ("Potato Tubers", 45),
-            ("Wheat Grains", 20),
-            ("Fertilizer Urea", 90)
-        ]
-        
-        for name, pct in stocks:
-            st.write(name)
-            st.progress(pct / 100)
-            st.caption(f"{pct}%")
+    """Render the seed stock levels progress bars card using pure CSS."""
+    stocks = [
+        ("Tomato Seeds", 75, "#22c55e"),
+        ("Potato Tubers", 45, "#f59e0b"),
+        ("Wheat Grains", 20, "#ef4444"),
+        ("Fertilizer Urea", 90, "#22c55e")
+    ]
+
+    items_html = ""
+    for name, pct, color in stocks:
+        items_html += f"""
+            <div class="stock-item">
+                <div class="stock-label">
+                    <span>{name}</span>
+                    <span style="color:{COLOR_SCHEME['muted']};">{pct}%</span>
+                </div>
+                <div class="stock-bar-bg">
+                    <div class="stock-bar-fill" style="width:{pct}%; background:{color};"></div>
+                </div>
+            </div>
+        """
+
+    st.markdown(f"""
+        <div class="card">
+            <div class="card-title">Seed Stock Levels</div>
+            {items_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def revenue_split_donut():
-    """Render the revenue split donut chart."""
-    with st.container(border=True):
-        st.markdown("**Revenue Split**")
-        
-        fig = go.Figure(go.Pie(
-            labels=["Sales", "Subsidies", "Services"],
-            values=[65, 25, 10],
-            hole=0.65,
-            marker=dict(colors=['#22c55e', '#3b82f6', '#f59e0b']),
-            textinfo='percent'
-        ))
-        fig.update_layout(
-            height=230,
-            showlegend=True,
-            margin=dict(l=0, r=0, t=0, b=0),
-            paper_bgcolor="rgba(0,0,0,0)",
-            legend=dict(font=dict(color="#e5e7eb"))
-        )
-        
-        st.plotly_chart(fig, use_container_width=True)
+    """Render the revenue split donut chart inside a CSS card."""
+    fig = go.Figure(go.Pie(
+        labels=["Sales", "Subsidies", "Services"],
+        values=[65, 25, 10],
+        hole=0.65,
+        marker=dict(colors=['#22c55e', '#3b82f6', '#f59e0b']),
+        textinfo='percent'
+    ))
+    fig.update_layout(
+        height=230,
+        showlegend=True,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor="rgba(0,0,0,0)",
+        legend=dict(font=dict(color="#e5e7eb"))
+    )
+
+    st.markdown('<div class="card"><div class="card-title">Revenue Split</div>', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def monthly_cashflow_chart():
-    """Render the monthly cash flow bar chart."""
-    with st.container(border=True):
-        st.markdown("**Monthly Cash Flow**")
-        
-        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+    """Render the monthly cash flow bar chart inside a CSS card."""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
 
-        fig = go.Figure()
-        fig.add_trace(go.Bar(name="Income", x=months, y=[58, 74, 82, 66, 83, 95], marker_color="#22c55e"))
-        fig.add_trace(go.Bar(name="Expense", x=months, y=[38, 49, 63, 53, 55, 66], marker_color="#ef4444"))
-        fig.update_layout(barmode="group", legend=dict(orientation="h", y=1.18, x=0.65))
-        fig = apply_dark_plotly(fig)
-        
-        st.plotly_chart(fig, use_container_width=True)
+    fig = go.Figure()
+    fig.add_trace(go.Bar(name="Income", x=months, y=[58, 74, 82, 66, 83, 95], marker_color="#22c55e"))
+    fig.add_trace(go.Bar(name="Expense", x=months, y=[38, 49, 63, 53, 55, 66], marker_color="#ef4444"))
+    fig.update_layout(barmode="group", legend=dict(orientation="h", y=1.18, x=0.65))
+    fig = apply_dark_plotly(fig)
+
+    st.markdown('<div class="card"><div class="card-title">Monthly Cash Flow</div>', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def expense_breakdown_donut():
-    """Render the YTD expense breakdown donut chart."""
-    with st.container(border=True):
-        st.markdown("**YTD Expense Breakdown**")
-        
-        fig = go.Figure(go.Pie(
-            labels=["Fertilizers", "Machinery", "Labor", "Utilities"],
-            values=[40, 25, 20, 15],
-            hole=0.7,
-            marker=dict(colors=["#ef4444", "#f97316", "#f59e0b", "#3b82f6"]),
-            textinfo="none"
-        ))
-        fig = apply_dark_plotly(fig, height=320)
-        fig.update_layout(legend=dict(orientation="v", x=1.02, y=0.5))
-        fig.add_annotation(text="<b>$82.4k</b><br>Total", x=0.5, y=0.5, showarrow=False, font=dict(color="#f9fafb", size=16))
-        
-        st.plotly_chart(fig, use_container_width=True)
+    """Render the YTD expense breakdown donut chart inside a CSS card."""
+    fig = go.Figure(go.Pie(
+        labels=["Fertilizers", "Machinery", "Labor", "Utilities"],
+        values=[40, 25, 20, 15],
+        hole=0.7,
+        marker=dict(colors=["#ef4444", "#f97316", "#f59e0b", "#3b82f6"]),
+        textinfo="none"
+    ))
+    fig = apply_dark_plotly(fig, height=320)
+    fig.update_layout(legend=dict(orientation="v", x=1.02, y=0.5))
+    fig.add_annotation(text="<b>$82.4k</b><br>Total", x=0.5, y=0.5, showarrow=False, font=dict(color="#f9fafb", size=16))
+
+    st.markdown('<div class="card"><div class="card-title">YTD Expense Breakdown</div>', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 # =============================================================================
-# EMPTY STATE & RESULT DISPLAY
+# EMPTY STATE & RESULT DISPLAY  (pure CSS)
 # =============================================================================
 
 def empty_state(icon, message):
-    """Render a centred empty-state placeholder."""
-    st.markdown(f"<div style='text-align:center;padding:40px;'><div style='font-size:3rem;'>{icon}</div><div style='color:#888;'>{message}</div></div>", unsafe_allow_html=True)
+    """Render a centred empty-state placeholder using pure CSS."""
+    st.markdown(f"""
+        <div class="card" style="text-align:center; padding:40px;">
+            <div style="font-size:3rem; margin-bottom:10px;">{icon}</div>
+            <div style="color:{COLOR_SCHEME['muted']};">{message}</div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 def result_display(title, value, badge_text="", badge_class="b-green"):
-    """Render a centred result card."""
-    with st.container(border=True):
-        st.caption(title)
-        st.markdown(f"### {value}")
-        if badge_text:
-            st.success(badge_text) if "green" in badge_class else st.warning(badge_text)
+    """Render a centred result card using pure CSS."""
+    badge_html = ""
+    if badge_text:
+        badge_html = f'<span class="badge {badge_class}" style="margin-top:8px;">{badge_text}</span>'
+
+    st.markdown(f"""
+        <div class="card" style="text-align:center; padding:24px;">
+            <div style="font-size:0.82rem; color:{COLOR_SCHEME['muted']}; margin-bottom:4px;">{title}</div>
+            <div style="font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']};">{value}</div>
+            {badge_html}
+        </div>
+    """, unsafe_allow_html=True)
 
 
 # =============================================================================
-# PROGRESS BAR
+# PROGRESS BAR  (pure CSS)
 # =============================================================================
 
 def progress_bar(label, pct, color="green"):
-    """Render a labelled progress bar."""
-    st.write(label)
-    st.progress(pct / 100)
-    st.caption(f"{pct}%")
+    """Render a labelled progress bar using pure CSS."""
+    bar_color = COLOR_SCHEME.get(color, COLOR_SCHEME['green'])
+    st.markdown(f"""
+        <div class="stock-item">
+            <div class="stock-label">
+                <span>{label}</span>
+                <span style="color:{COLOR_SCHEME['muted']};">{pct}%</span>
+            </div>
+            <div class="stock-bar-bg">
+                <div class="stock-bar-fill" style="width:{pct}%; background:{bar_color};"></div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
 
 
 # =============================================================================
-# NOTIFICATION ITEM
+# NOTIFICATION ITEM  (pure CSS)
 # =============================================================================
 
 def notification_item(icon, title, message, time_str="", badge_text="", badge_kind="gray"):
-    """Render a single notification row."""
-    with st.container(border=True):
-        col1, col2 = st.columns([1, 10])
-        with col1:
-            st.markdown(f"<div style='font-size:1.5rem;'>{icon}</div>", unsafe_allow_html=True)
-        with col2:
-            st.write(f"**{title}**")
-            st.caption(message)
-            if time_str:
-                st.caption(f"🕐 {time_str}")
+    """Render a single notification row using pure CSS."""
+    badge_html = ""
+    if badge_text:
+        badge_html = f'<div class="notif-badge"><span class="badge b-{badge_kind}">{badge_text}</span></div>'
+
+    time_html = ""
+    if time_str:
+        time_html = f'<div class="notif-time">🕐 {time_str}</div>'
+
+    st.markdown(f"""
+        <div class="notification-row">
+            <div class="notif-icon">{icon}</div>
+            <div class="notif-body">
+                <div class="notif-title">{title}</div>
+                <div class="notif-msg">{message}</div>
+                {time_html}
+            </div>
+            {badge_html}
+        </div>
+    """, unsafe_allow_html=True)
