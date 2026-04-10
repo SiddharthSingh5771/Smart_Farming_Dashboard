@@ -175,27 +175,27 @@ st.markdown(
     }}
 
     /* Proportional Column & Card Alignment */
-    div[data-testid="stHorizontalBlock"] {
+    div[data-testid="stHorizontalBlock"] {{
         display: flex;
         align-items: stretch !important;
-    }
+    }}
 
-    div[data-testid="column"] {
+    div[data-testid="column"] {{
         display: flex;
         flex-direction: column;
         flex: 1 1 0%;
-    }
+    }}
 
     /* Target the vertical block inside columns to grow */
-    div[data-testid="column"] > div[data-testid="stVerticalBlock"] {
+    div[data-testid="column"] > div[data-testid="stVerticalBlock"] {{
         flex-grow: 1;
         display: flex;
         flex-direction: column;
         height: 100% !important;
-    }
+    }}
 
     /* Ensure cards inside columns occupy full height */
-    .card {
+    .card {{
         background: rgba(30, 41, 59, 0.4);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(255,255,255,0.08);
@@ -208,38 +208,38 @@ st.markdown(
         flex-grow: 1;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         animation: fadeIn 0.5s ease-out forwards;
-    }
+    }}
 
     /* Target Streamlit's native container with border=True to behave like our cards */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
+    div[data-testid="stVerticalBlockBorderWrapper"] {{
         height: 100% !important;
         display: flex;
         flex-direction: column;
-    }
+    }}
 
-    div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    div[data-testid="stVerticalBlockBorderWrapper"] > div {{
         flex-grow: 1;
-    }
+    }}
 
-    .card:hover {
+    .card:hover {{
         transform: translateY(-5px);
         box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
         border-color: rgba(255,255,255,0.2);
-    }
+    }}
 
-    .card-title {
+    .card-title {{
         font-weight: 700;
         color: {COLOR_SCHEME["title"]};
         font-size: 1.1rem;
         margin-bottom: 12px;
-    }
+    }}
 
-    .section-title {
+    .section-title {{
         font-size: 1.2rem;
         font-weight: 700;
         color: {COLOR_SCHEME["title"]};
         margin: 20px 0 14px 0;
-    }
+    }}
 
     .card-header {{
         font-size: 1rem;
