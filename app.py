@@ -174,27 +174,6 @@ st.markdown(
         transform: translateY(-2px);
     }}
 
-    /* Proportional Column & Card Alignment */
-    div[data-testid="stHorizontalBlock"] {{
-        display: flex;
-        align-items: stretch !important;
-    }}
-
-    div[data-testid="column"] {{
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 0%;
-    }}
-
-    /* Target the vertical block inside columns to grow */
-    div[data-testid="column"] > div[data-testid="stVerticalBlock"] {{
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-        height: 100% !important;
-    }}
-
-    /* Ensure cards inside columns occupy full height */
     .card {{
         background: rgba(30, 41, 59, 0.4);
         backdrop-filter: blur(12px);
@@ -202,29 +181,24 @@ st.markdown(
         border-radius: 20px;
         padding: 18px;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        display: flex;
-        flex-direction: column;
-        height: 100% !important;
-        flex-grow: 1;
+        height: auto !important;
+        min-height: 0 !important;
+        display: inline-block;
+        width: 100%;
+        align-self: flex-start !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         animation: fadeIn 0.5s ease-out forwards;
-    }}
-
-    /* Target Streamlit's native container with border=True to behave like our cards */
-    div[data-testid="stVerticalBlockBorderWrapper"] {{
-        height: 100% !important;
-        display: flex;
-        flex-direction: column;
-    }}
-
-    div[data-testid="stVerticalBlockBorderWrapper"] > div {{
-        flex-grow: 1;
     }}
 
     .card:hover {{
         transform: translateY(-5px);
         box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
         border-color: rgba(255,255,255,0.2);
+    }}
+
+    div[data-testid="column"] > div {{
+        height: auto !important;
+        align-self: flex-start !important;
     }}
 
     .card-title {{

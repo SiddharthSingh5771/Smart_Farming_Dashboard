@@ -177,8 +177,8 @@ def kpi_card(title, value, badge_text="", badge_kind="gray", footer=""):
     """Render a KPI card using native Streamlit components."""
     
     with st.container(border=True):
-        st.markdown(f"<div style='font-size:0.9rem; font-weight:600; color:{COLOR_SCHEME['muted']}; margin-bottom:5px;'>{title}</div>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:1.8rem; font-weight:800; color:{COLOR_SCHEME['title']}; line-height:1;'>{value}</div>", unsafe_allow_html=True)
+        st.markdown(f"**{title}**")
+        st.markdown(f"### {value}")
         
         if badge_text:
             badge_colors = {
@@ -189,22 +189,18 @@ def kpi_card(title, value, badge_text="", badge_kind="gray", footer=""):
                 "gray": "⚪"
             }
             emoji = badge_colors.get(badge_kind, "⚪")
-            st.markdown(f"<div style='font-size:0.8rem; color:{COLOR_SCHEME['muted']}; margin-top:8px;'>{emoji} {badge_text}</div>", unsafe_allow_html=True)
+            st.caption(f"{emoji} {badge_text}")
         
         if footer:
-            st.markdown(f"<div style='font-size:0.75rem; color:{COLOR_SCHEME['muted']}; margin-top:5px; opacity:0.8;'>{footer}</div>", unsafe_allow_html=True)
+            st.caption(footer)
 
 
 def metric_card(icon, value, label):
     """Render a small metric card."""
     with st.container(border=True):
-        st.markdown(f"""
-            <div style='text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%;'>
-                <div style='font-size:1.5rem; margin-bottom:8px;'>{icon}</div>
-                <div style='font-size:1.2rem; font-weight:700; color:{COLOR_SCHEME['title']};'>{value}</div>
-                <div style='font-size:0.8rem; color:{COLOR_SCHEME['muted']}; margin-top:4px;'>{label}</div>
-            </div>
-        """, unsafe_allow_html=True)
+        st.markdown(f"<div style='text-align:center;'><span style='font-size:1.5rem;'>{icon}</span></div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='text-align:center;font-weight:700;'>{value}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='text-align:center;font-size:0.8rem;color:#888;'>{label}</div>", unsafe_allow_html=True)
 
 
 # =============================================================================
@@ -248,13 +244,9 @@ def weather_metrics_row(weather_data):
     for col, (icon, value, label) in zip(cols, metrics):
         with col:
             with st.container(border=True):
-                st.markdown(f"""
-                    <div style='text-align:center; display:flex; flex-direction:column; justify-content:center; height:100%;'>
-                        <div style='font-size:1.3rem; margin-bottom:6px;'>{icon}</div>
-                        <div style='font-size:1rem; font-weight:700; color:{COLOR_SCHEME['title']};'>{value}</div>
-                        <div style='font-size:0.75rem; color:{COLOR_SCHEME['muted']}; margin-top:2px;'>{label}</div>
-                    </div>
-                """, unsafe_allow_html=True)
+                st.markdown(f"<div style='text-align:center;font-size:1.3rem;'>{icon}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='text-align:center;font-weight:700;'>{value}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='text-align:center;font-size:0.75rem;color:#888;'>{label}</div>", unsafe_allow_html=True)
 
 
 def weather_forecast_card(forecast_data, weather_service):

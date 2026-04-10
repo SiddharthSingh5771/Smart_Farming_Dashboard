@@ -67,12 +67,19 @@ def page_dashboard():
         # Simple title without complex HTML
         st.markdown("## :green[Dashboard]")
         
-        # Subtitle with LIVE indicator
-        sub_col1, sub_col2 = st.columns([5, 1])
-        with sub_col1:
-            st.caption("Welcome back, James Mason")
-        with sub_col2:
-            st.success("● LIVE")
+        # Subtitle with LIVE indicator directly next to it
+        st.markdown(
+            f"""
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: -5px;">
+                <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.85rem;">Welcome back, James Mason</div>
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    LIVE
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     with header_col2:
         render_realtime_clock()
