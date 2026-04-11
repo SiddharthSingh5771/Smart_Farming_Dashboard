@@ -8,7 +8,6 @@ from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
-    kpi_card,
     apply_dark_plotly,
     section_title,
     progress_bar,
@@ -22,42 +21,90 @@ def page_livestock():
     spacer(10)
 
     # -------------------------------------------------------------------------
-    # KPIs
+    # KPIs — All four in one HTML block for identical size & same row
     # -------------------------------------------------------------------------
-    k1, k2, k3, k4 = st.columns(4, gap="large")
-    with k1:
-        kpi_card("Total Animals", "650",   "Healthy population",   "green", "")
-    with k2:
-        kpi_card("Health Cases",  "15",    "&#9650; +2 this month",        "red",   "")
-    with k3:
-        kpi_card("Births (Oct)",  "32",    "&#9650; +10% vs last month",   "green", "")
-    with k4:
-        kpi_card("Feed Stock",    "4.5 T", "&#9888; Reorder soon",         "amber", "")
+    st.markdown(
+        f'<div style="display:flex;flex-direction:row;gap:16px;'
+        f'margin-bottom:20px;align-items:stretch;">'
 
-    spacer(20)
+        # Card 1 — Total Animals
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Total Animals</div>'
+        f'<div class="kpi">650</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-green">Healthy population</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 2 — Health Cases
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Health Cases</div>'
+        f'<div class="kpi">15</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-red">&#9650; +2 this month</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 3 — Births (Oct)
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Births (Oct)</div>'
+        f'<div class="kpi">32</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-green">&#9650; +10% vs last month</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 4 — Feed Stock
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Feed Stock</div>'
+        f'<div class="kpi">4.5 T</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-amber">&#9888; Reorder soon</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
     # -------------------------------------------------------------------------
-    # HERD SUMMARY CARDS
+    # HERD SUMMARY — All four in one HTML block for identical size & same row
     # -------------------------------------------------------------------------
-    hc1, hc2, hc3, hc4 = st.columns(4, gap="medium")
     herds = [
-        ("&#128004;", "Cattle",  "245", "green"),
-        ("&#128017;", "Sheep",   "320", "blue"),
-        ("&#128020;", "Poultry", "65",  "amber"),
-        ("&#128022;", "Swine",   "20",  "green"),
+        ("&#128004;", "Cattle",  "245"),
+        ("&#128017;", "Sheep",   "320"),
+        ("&#128020;", "Poultry", "65"),
+        ("&#128022;", "Swine",   "20"),
     ]
-    for col, (icon, label, count, color) in zip([hc1, hc2, hc3, hc4], herds):
-        with col:
-            st.markdown(
-                f'<div class="card" style="text-align:center;padding:22px 10px;">'
-                f'<div style="font-size:2.4rem;margin-bottom:8px;">{icon}</div>'
-                f'<div style="font-size:1.6rem;font-weight:700;color:{COLOR_SCHEME["title"]};">{count}</div>'
-                f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.85rem;">{label}</div>'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
 
-    spacer(20)
+    herd_cards = ""
+    for icon, label, count in herds:
+        herd_cards += (
+            f'<div class="card" style="flex:1;margin:0;min-width:0;'
+            f'text-align:center;padding:22px 10px;'
+            f'display:flex;flex-direction:column;'
+            f'align-items:center;justify-content:center;">'
+            f'<div style="font-size:2.4rem;margin-bottom:8px;">{icon}</div>'
+            f'<div style="font-size:1.6rem;font-weight:700;'
+            f'color:{COLOR_SCHEME["title"]};">{count}</div>'
+            f'<div style="color:{COLOR_SCHEME["muted"]};'
+            f'font-size:0.85rem;">{label}</div>'
+            f'</div>'
+        )
+
+    st.markdown(
+        f'<div style="display:flex;flex-direction:row;gap:16px;'
+        f'margin-bottom:20px;align-items:stretch;">'
+        f'{herd_cards}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    spacer(10)
 
     # -------------------------------------------------------------------------
     # HEALTH TREND CHART + FEED LEVELS
@@ -65,9 +112,12 @@ def page_livestock():
     ch1, ch2 = st.columns([1.5, 1], gap="medium")
 
     with ch1:
-        # Card header as its own complete element
+        # Compact standalone title card
         st.markdown(
-            f'<div class="card-header">Monthly Health Cases &#8211; Last 6 Months</div>',
+            '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
+            '<div class="card-title" style="margin:0;padding:0;">'
+            'Monthly Health Cases &#8211; Last 6 Months</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -94,17 +144,20 @@ def page_livestock():
         st.plotly_chart(apply_dark_plotly(fig, 270), use_container_width=True)
 
     with ch2:
-        # Card header as its own complete element
+        # Compact standalone title card
         st.markdown(
-            f'<div class="card-header">Feed &amp; Supply Levels</div>',
+            '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
+            '<div class="card-title" style="margin:0;padding:0;">'
+            'Feed &amp; Supply Levels</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
         spacer(8)
-        progress_bar("Hay Bales",              72, "green")
-        progress_bar("Grain (Wheat)",          48, "amber")
-        progress_bar("Grain (Maize)",          31, "amber")
-        progress_bar("Mineral Supplements",    85, "green")
-        progress_bar("Veterinary Supplies",    60, "blue")
+        progress_bar("Hay Bales",           72, "green")
+        progress_bar("Grain (Wheat)",       48, "amber")
+        progress_bar("Grain (Maize)",       31, "amber")
+        progress_bar("Mineral Supplements", 85, "green")
+        progress_bar("Veterinary Supplies", 60, "blue")
 
     spacer(20)
 
@@ -152,7 +205,7 @@ def page_livestock():
             f'</div>'
         )
 
-    # Single complete card with no unclosed divs
+    # Single complete card
     st.markdown(
         f'<div class="card">{v_header}{v_rows}</div>',
         unsafe_allow_html=True,
@@ -174,7 +227,7 @@ def page_livestock():
             severity      = st.selectbox("Severity", ["Critical", "Moderate", "Minor"])
             incident_date = st.date_input("Date of Incident")
 
-        symptoms  = st.text_input(
+        symptoms = st.text_input(
             "Symptoms / Diagnosis",
             placeholder="e.g. Respiratory distress, limping",
         )

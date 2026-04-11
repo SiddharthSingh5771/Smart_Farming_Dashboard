@@ -8,7 +8,6 @@ from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
-    kpi_card,
     apply_dark_plotly,
     section_title,
     progress_bar,
@@ -22,19 +21,57 @@ def page_workers():
     spacer(10)
 
     # -------------------------------------------------------------------------
-    # KPIs
+    # KPIs — All four in one HTML block for identical size & same row
     # -------------------------------------------------------------------------
-    k1, k2, k3, k4 = st.columns(4, gap="large")
-    with k1:
-        kpi_card("Active Workers",   "45",      "&#9650; +2 this month",   "green", "")
-    with k2:
-        kpi_card("Avg Hours / Day",  "7.5 hrs", "On Target",               "green", "")
-    with k3:
-        kpi_card("Pending Tasks",    "12",      "&#9660; -3 vs last week",  "amber", "")
-    with k4:
-        kpi_card("Safety Incidents", "1",       "Low &#8211; Improving",    "green", "")
+    st.markdown(
+        f'<div style="display:flex;flex-direction:row;gap:16px;'
+        f'margin-bottom:20px;align-items:stretch;">'
 
-    spacer(20)
+        # Card 1 — Active Workers
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Active Workers</div>'
+        f'<div class="kpi">45</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-green">&#9650; +2 this month</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 2 — Avg Hours / Day
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Avg Hours / Day</div>'
+        f'<div class="kpi">7.5 hrs</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-green">On Target</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 3 — Pending Tasks
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Pending Tasks</div>'
+        f'<div class="kpi">12</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-amber">&#9660; -3 vs last week</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        # Card 4 — Safety Incidents
+        f'<div class="card" style="flex:1;margin:0;min-width:0;'
+        f'display:flex;flex-direction:column;justify-content:space-between;">'
+        f'<div class="card-title">Safety Incidents</div>'
+        f'<div class="kpi">1</div>'
+        f'<div style="margin-top:10px;">'
+        f'<span class="badge b-green">Low &#8211; Improving</span></div>'
+        f'<div class="sub"></div>'
+        f'</div>'
+
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    spacer(10)
 
     # -------------------------------------------------------------------------
     # ATTENDANCE CHART & TASK COMPLETION
@@ -42,9 +79,12 @@ def page_workers():
     ch1, ch2 = st.columns([1.4, 1], gap="medium")
 
     with ch1:
-        # Standalone complete card-header element — no wrapping card div
+        # Compact standalone title card
         st.markdown(
-            f'<div class="card-header">Attendance &#8211; Last 6 Weeks</div>',
+            '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
+            '<div class="card-title" style="margin:0;padding:0;">'
+            'Attendance &#8211; Last 6 Weeks</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
 
@@ -62,9 +102,12 @@ def page_workers():
         st.plotly_chart(apply_dark_plotly(fig, 280), use_container_width=True)
 
     with ch2:
-        # Standalone complete card-header element — no wrapping card div
+        # Compact standalone title card
         st.markdown(
-            f'<div class="card-header">Task Completion Rate</div>',
+            '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
+            '<div class="card-title" style="margin:0;padding:0;">'
+            'Task Completion Rate</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
         spacer(8)
@@ -130,7 +173,7 @@ def page_workers():
             f'</div>'
         )
 
-    # Single complete card — no unclosed divs
+    # Single complete card
     st.markdown(
         f'<div class="card">{header_html}{rows_html}</div>',
         unsafe_allow_html=True,
@@ -175,11 +218,11 @@ def page_workers():
     section_title("Active Tasks", "&#128204;")
 
     tasks_data = [
-        ("Irrigate Field C",          "Ahmed Hassan",     "High",   "Oct 12", "In Progress", "amber"),
-        ("Harvest Wheat &#8211; Field B", "Maria Garcia", "High",   "Oct 14", "Pending",     "gray"),
-        ("Service Irrigation Pump",   "John Smith",       "Medium", "Oct 15", "Pending",     "gray"),
-        ("Livestock Health Check",    "Carlos Rodriguez", "High",   "Oct 11", "In Progress", "amber"),
-        ("Soil pH Report &#8211; Field E", "Lisa Chen",   "Low",    "Oct 18", "Pending",     "gray"),
+        ("Irrigate Field C",               "Ahmed Hassan",     "High",   "Oct 12", "In Progress", "amber"),
+        ("Harvest Wheat &#8211; Field B",  "Maria Garcia",     "High",   "Oct 14", "Pending",     "gray"),
+        ("Service Irrigation Pump",        "John Smith",       "Medium", "Oct 15", "Pending",     "gray"),
+        ("Livestock Health Check",         "Carlos Rodriguez", "High",   "Oct 11", "In Progress", "amber"),
+        ("Soil pH Report &#8211; Field E", "Lisa Chen",        "Low",    "Oct 18", "Pending",     "gray"),
     ]
     priority_colors = {"High": "red", "Medium": "amber", "Low": "blue"}
 
@@ -219,7 +262,7 @@ def page_workers():
             f'</div>'
         )
 
-    # Single complete card — no unclosed divs
+    # Single complete card
     st.markdown(
         f'<div class="card">{t_header}{t_rows}</div>',
         unsafe_allow_html=True,
