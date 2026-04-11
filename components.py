@@ -274,6 +274,7 @@ def weather_forecast_card(forecast_data, weather_service):
         """
         <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
         <div class='card-title' style='margin-bottom:10px;'>📊 7-Day Weather Forecast</div>
+        </div>
         """,
         unsafe_allow_html=True
     )
@@ -300,7 +301,6 @@ def weather_forecast_card(forecast_data, weather_service):
 </div>"""
                 st.markdown(html_content, unsafe_allow_html=True)
 
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def weather_alerts_card(alerts):
@@ -366,7 +366,6 @@ def farming_recommendations_card(recommendations):
                 unsafe_allow_html=True
             )
 
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def weather_not_configured_card():
@@ -439,7 +438,6 @@ def field_health_map():
         """,
         unsafe_allow_html=True
     )
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def top_harvests_card():
@@ -460,23 +458,29 @@ def top_harvests_card():
         ("Wheat (Sharbati)", "900 kg", "▲ 2%", "green"),
     ]
     
+    items_html = ""
     for name, val, delta, color in items:
         badge_cls = "b-green" if color == "green" else "b-red"
-        st.markdown(
-            f"""
-            <div style="display:flex; justify-content:space-between; align-items:center;
-                        padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-                <div>
-                    <div style="font-weight:600; font-size:0.95rem;">{name}</div>
-                    <div style="font-size:0.85rem; color:{COLOR_SCHEME['muted']};">{val}</div>
-                </div>
-                <div class="badge {badge_cls}">{delta}</div>
+        items_html += f"""
+        <div style="display:flex; justify-content:space-between; align-items:center;
+                    padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+            <div>
+                <div style="font-weight:600; font-size:0.95rem;">{name}</div>
+                <div style="font-size:0.85rem; color:{COLOR_SCHEME['muted']};">{val}</div>
             </div>
-            """,
-            unsafe_allow_html=True
-        )
+            <div class="badge {badge_cls}">{delta}</div>
+        </div>
+        """
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title' style='margin-bottom:0;'>Top Harvests</div>
+            {items_html}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def yield_analysis_chart():
@@ -485,6 +489,7 @@ def yield_analysis_chart():
         """
         <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
             <div class='card-title' style='margin-bottom:0;'>Yield Analysis</div>
+        </div>
         """,
         unsafe_allow_html=True
     )
@@ -512,19 +517,10 @@ def yield_analysis_chart():
     fig = apply_dark_plotly(fig, height=250)
     fig.update_layout(legend=dict(orientation="h", y=1.05, x=0))
     st.plotly_chart(fig, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def seed_stock_levels_card():
     """Render the seed stock levels progress bars card."""
-    st.markdown(
-        """
-        <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
-            <div class='card-title' style='margin-bottom:0;'>Seed Stock Levels</div>
-        """,
-        unsafe_allow_html=True
-    )
-
     stocks = [
         ("Tomato Seeds", 75, "green"),
         ("Potato Tubers", 45, "amber"),
@@ -532,23 +528,29 @@ def seed_stock_levels_card():
         ("Fertilizer Urea", 90, "blue")
     ]
 
+    bars_html = ""
     for name, pct, color in stocks:
         bg_color = COLOR_SCHEME.get(color, COLOR_SCHEME['green'])
-        st.markdown(
-            f"""
-            <div style="margin-bottom:16px;">
-                <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:6px;">
-                    <span>{name}</span><span style="font-weight:600;">{pct}%</span>
-                </div>
-                <div style="width:100%; height:15px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
-                    <div style="width:{pct}%; height:100%; background:{bg_color}; border-radius:4px;"></div>
-                </div>
+        bars_html += f"""
+        <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:6px;">
+                <span>{name}</span><span style="font-weight:600;">{pct}%</span>
             </div>
-            """,
-            unsafe_allow_html=True
-        )
-    
-    st.markdown("</div>", unsafe_allow_html=True)
+            <div style="width:100%; height:15px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
+                <div style="width:{pct}%; height:100%; background:{bg_color}; border-radius:4px;"></div>
+            </div>
+        </div>
+        """
+
+    st.markdown(
+        f"""
+        <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title' style='margin-bottom:0;'>Seed Stock Levels</div>
+            {bars_html}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def revenue_split_donut():
@@ -557,6 +559,7 @@ def revenue_split_donut():
         """
         <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
             <div class='card-title' style='margin-bottom:0;'>Revenue Split</div>
+        </div>
         """,
         unsafe_allow_html=True
     )
@@ -576,7 +579,6 @@ def revenue_split_donut():
         legend=dict(font=dict(color=COLOR_SCHEME["text"]))
     )
     st.plotly_chart(fig, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def monthly_cashflow_chart():
@@ -587,6 +589,7 @@ def monthly_cashflow_chart():
         """
         <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
             <div class='card-title' style='margin-bottom:10px;'>Monthly Cash Flow</div>
+        </div>
         """,
         unsafe_allow_html=True
     )
@@ -617,14 +620,11 @@ def monthly_cashflow_chart():
 
     st.plotly_chart(apply_dark_plotly(fig), use_container_width=True)
 
-    # CLOSE CARD HERE ✅
-    st.markdown("</div>", unsafe_allow_html=True)
-
 
 def expense_breakdown_donut():
     """Render the YTD expense breakdown donut chart."""
     st.markdown(
-        f"""<div class='card'><div class='card-title'>YTD Expense Breakdown</div>""",
+        f"""<div class='card'><div class='card-title'>YTD Expense Breakdown</div></div>""",
         unsafe_allow_html=True
     )
 
@@ -646,7 +646,6 @@ def expense_breakdown_donut():
     )
 
     st.plotly_chart(fig, use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 # =============================================================================

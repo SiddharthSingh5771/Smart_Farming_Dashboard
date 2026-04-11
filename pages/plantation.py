@@ -156,7 +156,8 @@ def page_plantation():
         with ov1:
             st.markdown(
                 """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
-                <div class='card-title'>Crop Growth Progress (%)</div>""",
+                <div class='card-title'>Crop Growth Progress (%)</div>
+                </div>""",
                 unsafe_allow_html=True
             )
             weeks = ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6", "Wk 7", "Wk 8"]
@@ -184,12 +185,12 @@ def page_plantation():
                 legend=dict(orientation="h", y=1.12, x=0)
             )
             st.plotly_chart(apply_dark_plotly(fig, 280), use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
 
         with ov2:
             st.markdown(
                 """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
-                <div class='card-title'>Soil Health Indicators</div>""",
+                <div class='card-title'>Soil Health Indicators</div>
+                </div>""",
                 unsafe_allow_html=True
             )
             spacer(8)
@@ -198,13 +199,13 @@ def page_plantation():
             progress_bar("Potassium (K) Level",   81, "green")
             progress_bar("Organic Matter",         48, "amber")
             progress_bar("Moisture Content",       65, "blue")
-            st.markdown("</div>", unsafe_allow_html=True)
 
         spacer(10)
 
         st.markdown(
             """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
-            <div class='card-title'>Active Crop Schedule</div>""",
+            <div class='card-title'>Active Crop Schedule</div>
+            </div>""",
             unsafe_allow_html=True
         )
         crops_data = [
@@ -239,7 +240,6 @@ def page_plantation():
                 </div>""",
                 unsafe_allow_html=True
             )
-        st.markdown("</div>", unsafe_allow_html=True)
 
     spacer(12)
 
@@ -261,7 +261,8 @@ def page_plantation():
         with cr_left:
             st.markdown(
                 f"""<div class='card' style='padding:16px 20px;'>
-                <div class='card-title' style='margin-bottom:16px;'>Soil & Climate Parameters</div>""",
+                <div class='card-title' style='margin-bottom:16px;'>Soil & Climate Parameters</div>
+                </div>""",
                 unsafe_allow_html=True
             )
 
@@ -286,8 +287,6 @@ def page_plantation():
                 st.session_state['crop_result'] = predicted
                 st.session_state['crop_top3']   = top3
                 st.session_state['crop_inputs'] = (N, P, K, temp, humidity, ph, rain)
-
-            st.markdown("</div>", unsafe_allow_html=True)
 
         with cr_right:
             if 'crop_result' in st.session_state:
@@ -317,7 +316,8 @@ def page_plantation():
                 if len(top3) > 1:
                     st.markdown(
                         f"""<div class='card' style='padding:14px 18px;'>
-                        <div class='card-title' style='margin-bottom:12px;'>Alternative Recommendations</div>""",
+                        <div class='card-title' style='margin-bottom:12px;'>Alternative Recommendations</div>
+                        </div>""",
                         unsafe_allow_html=True
                     )
                     for i, (alt_crop, prob) in enumerate(top3[1:], 2):
@@ -342,7 +342,6 @@ def page_plantation():
                             </div>""",
                             unsafe_allow_html=True
                         )
-                    st.markdown("</div>", unsafe_allow_html=True)
 
                 # Input summary
                 if inputs:
@@ -400,7 +399,8 @@ def page_plantation():
         with dd_left:
             st.markdown(
                 f"""<div class='card' style='padding:16px 20px;'>
-                <div class='card-title' style='margin-bottom:16px;'>Upload Plant Leaf Image</div>""",
+                <div class='card-title' style='margin-bottom:16px;'>Upload Plant Leaf Image</div>
+                </div>""",
                 unsafe_allow_html=True
             )
 
@@ -436,8 +436,6 @@ def page_plantation():
                             "conf":  top_conf,
                             "top3":  top3
                         }
-
-            st.markdown("</div>", unsafe_allow_html=True)
 
         with dd_right:
             if 'disease_result' in st.session_state:
@@ -494,7 +492,8 @@ def page_plantation():
                 if len(top3) > 1:
                     st.markdown(
                         f"""<div class='card' style='padding:14px 18px;'>
-                        <div class='card-title' style='margin-bottom:12px;'>Other Possible Matches</div>""",
+                        <div class='card-title' style='margin-bottom:12px;'>Other Possible Matches</div>
+                        </div>""",
                         unsafe_allow_html=True
                     )
                     for alt_class, alt_conf in top3[1:]:
@@ -517,7 +516,6 @@ def page_plantation():
                             </div>""",
                             unsafe_allow_html=True
                         )
-                    st.markdown("</div>", unsafe_allow_html=True)
             else:
                 st.markdown(
                     f"""<div class='card' style='text-align:center; padding:80px 20px;'>

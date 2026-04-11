@@ -2,132 +2,179 @@
 # Livestock Page - Animal management
 
 import streamlit as st
+import plotly.graph_objects as go
 
 from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
-    kpi_card
+    kpi_card,
+    apply_dark_plotly,
+    section_title,
+    progress_bar
 )
 
 
 def page_livestock():
-    """
-    Livestock management page.
-    Displays animal count, health cases, births, and feed stock.
-    """
-    # -------------------------------------------------------------------------
-    # PAGE HEADER
-    # -------------------------------------------------------------------------
+    """Livestock management page with health chart, vaccination table, feed tracking, and log form."""
     page_title("Livestock", "Animal Management")
     spacer(10)
 
     # -------------------------------------------------------------------------
-    # LIVESTOCK KPIs
+    # KPIs
     # -------------------------------------------------------------------------
     k1, k2, k3, k4 = st.columns(4, gap="large")
-
     with k1:
-        kpi_card(
-            "Total Animals",
-            "650",
-            "Healthy population",
-            "green",
-            ""
-        )
-
+        kpi_card("Total Animals",  "650",     "Healthy population",    "green", "")
     with k2:
-        kpi_card(
-            "Health Cases",
-            "15",
-            "▲ +2 this month",
-            "red",
-            ""
-        )
-
+        kpi_card("Health Cases",   "15",      "▲ +2 this month",       "red",   "")
     with k3:
-        kpi_card(
-            "Births",
-            "32",
-            "▲ +10%",
-            "green",
-            ""
-        )
-
+        kpi_card("Births (Oct)",   "32",      "▲ +10% vs last month",  "green", "")
     with k4:
-        kpi_card(
-            "Feed Stock",
-            "4.5 Tons",
-            "⚠ Low",
-            "amber",
-            ""
-        )
+        kpi_card("Feed Stock",     "4.5 T",   "⚠ Reorder soon",        "amber", "")
 
-    spacer(24)
+    spacer(20)
 
     # -------------------------------------------------------------------------
-    # LIVESTOCK CATEGORIES
+    # HERD SUMMARY CARDS
     # -------------------------------------------------------------------------
-    c1, c2, c3 = st.columns(3, gap="medium")
+    hc1, hc2, hc3, hc4 = st.columns(4, gap="medium")
+    herds = [
+        ("🐄", "Cattle",  "245", "green"),
+        ("🐑", "Sheep",   "320", "blue"),
+        ("🐔", "Poultry", "65",  "amber"),
+        ("🐖", "Swine",   "20",  "green"),
+    ]
+    for col, (icon, label, count, color) in zip([hc1, hc2, hc3, hc4], herds):
+        with col:
+            st.markdown(
+                f"""<div class='card' style='text-align:center; padding:22px 10px;'>
+                    <div style='font-size:2.4rem; margin-bottom:8px;'>{icon}</div>
+                    <div style='font-size:1.6rem; font-weight:700;
+                        color:{COLOR_SCHEME["title"]};'>{count}</div>
+                    <div style='color:{COLOR_SCHEME["muted"]}; font-size:0.85rem;'>{label}</div>
+                </div>""",
+                unsafe_allow_html=True
+            )
 
-    with c1:
+    spacer(20)
+
+    # -------------------------------------------------------------------------
+    # HEALTH TREND CHART + FEED LEVELS
+    # -------------------------------------------------------------------------
+    ch1, ch2 = st.columns([1.5, 1], gap="medium")
+
+    with ch1:
         st.markdown(
-            f"""
-            <div class="card" style="text-align:center; padding:30px 20px;">
-                <div style="font-size:3rem; margin-bottom:10px;">🐄</div>
-                <div style="font-size:1.5rem; font-weight:700; color:{COLOR_SCHEME['title']};">
-                    245
-                </div>
-                <div style="color:{COLOR_SCHEME['muted']};">Cattle</div>
-            </div>
-            """,
+            """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title'>Monthly Health Cases – Last 6 Months</div>
+            </div>""",
             unsafe_allow_html=True
         )
+        months = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(
+            name="Cattle", x=months, y=[4, 5, 3, 6, 5, 7],
+            mode="lines+markers", fill="tozeroy",
+            line=dict(color=COLOR_SCHEME["green"], width=2),
+            fillcolor="rgba(34,197,94,0.1)"
+        ))
+        fig.add_trace(go.Scatter(
+            name="Sheep", x=months, y=[2, 3, 4, 2, 5, 5],
+            mode="lines+markers", fill="tozeroy",
+            line=dict(color=COLOR_SCHEME["blue"], width=2),
+            fillcolor="rgba(59,130,246,0.1)"
+        ))
+        fig.add_trace(go.Scatter(
+            name="Poultry", x=months, y=[1, 2, 1, 1, 2, 3],
+            mode="lines+markers",
+            line=dict(color=COLOR_SCHEME["amber"], width=2)
+        ))
+        fig.update_layout(legend=dict(orientation="h", y=1.12, x=0))
+        st.plotly_chart(apply_dark_plotly(fig, 270), use_container_width=True)
 
-    with c2:
+    with ch2:
         st.markdown(
-            f"""
-            <div class="card" style="text-align:center; padding:30px 20px;">
-                <div style="font-size:3rem; margin-bottom:10px;">🐑</div>
-                <div style="font-size:1.5rem; font-weight:700; color:{COLOR_SCHEME['title']};">
-                    320
-                </div>
-                <div style="color:{COLOR_SCHEME['muted']};">Sheep</div>
-            </div>
-            """,
+            """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title'>Feed & Supply Levels</div>
+            </div>""",
             unsafe_allow_html=True
         )
+        spacer(8)
+        progress_bar("Hay Bales",        72, "green")
+        progress_bar("Grain (Wheat)",    48, "amber")
+        progress_bar("Grain (Maize)",    31, "amber")
+        progress_bar("Mineral Supplements", 85, "green")
+        progress_bar("Veterinary Supplies", 60, "blue")
 
-    with c3:
-        st.markdown(
-            f"""
-            <div class="card" style="text-align:center; padding:30px 20px;">
-                <div style="font-size:3rem; margin-bottom:10px;">🐔</div>
-                <div style="font-size:1.5rem; font-weight:700; color:{COLOR_SCHEME['title']};">
-                    85
-                </div>
-                <div style="color:{COLOR_SCHEME['muted']};">Poultry</div>
+    spacer(20)
+
+    # -------------------------------------------------------------------------
+    # VACCINATION SCHEDULE  (pure HTML – single call)
+    # -------------------------------------------------------------------------
+    section_title("Vaccination Schedule", "💉")
+
+    vaccinations = [
+        ("Cattle – FMD Vaccine",      "245",  "Oct 14", "Scheduled",   "gray"),
+        ("Sheep – Clostridial Shot",  "320",  "Oct 11", "In Progress", "amber"),
+        ("Poultry – Newcastle Vax",   "65",   "Oct 09", "Completed",   "green"),
+        ("Cattle – Brucellosis",      "120",  "Oct 20", "Scheduled",   "gray"),
+        ("Swine – Parvovirus",        "20",   "Oct 25", "Scheduled",   "gray"),
+    ]
+
+    v_header = f"""
+    <div style="display:flex; padding:8px 0; border-bottom:2px solid {COLOR_SCHEME['border']};
+        font-size:0.8rem; color:{COLOR_SCHEME['muted']}; font-weight:600; text-transform:uppercase;">
+        <div style="flex:3;">Vaccination</div>
+        <div style="flex:1; text-align:center;">Animals</div>
+        <div style="flex:1.2; text-align:center;">Date</div>
+        <div style="flex:1; text-align:right;">Status</div>
+    </div>"""
+
+    v_rows = ""
+    for vacc, count, date, status, color in vaccinations:
+        v_rows += f"""
+        <div style="display:flex; align-items:center;
+            padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+            <div style="flex:3; font-weight:600; color:{COLOR_SCHEME['title']}; font-size:0.9rem;">{vacc}</div>
+            <div style="flex:1; text-align:center; color:{COLOR_SCHEME['text']}; font-weight:600;">{count}</div>
+            <div style="flex:1.2; text-align:center; color:{COLOR_SCHEME['muted']}; font-size:0.85rem;">{date}</div>
+            <div style="flex:1; text-align:right;">
+                <span class="badge b-{color}">{status}</span>
             </div>
-            """,
-            unsafe_allow_html=True
-        )
+        </div>"""
 
-    spacer(24)
-
-    # -------------------------------------------------------------------------
-    # PLACEHOLDER FOR FUTURE CONTENT
-    # -------------------------------------------------------------------------
     st.markdown(
-        f"""
-        <div class="card" style="text-align:center; padding:60px 20px;">
-            <div style="font-size:4rem; margin-bottom:15px;">🐄</div>
-            <div style="font-size:1.2rem; color:{COLOR_SCHEME['title']}; margin-bottom:10px;">
-                Livestock Dashboard Coming Soon
-            </div>
-            <div style="color:{COLOR_SCHEME['muted']};">
-                Track animal health, breeding, vaccination schedules, and feed management
-            </div>
-        </div>
-        """,
+        f"""<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+        {v_header}{v_rows}
+        </div>""",
         unsafe_allow_html=True
     )
+
+    spacer(20)
+
+    # -------------------------------------------------------------------------
+    # HEALTH LOG FORM
+    # -------------------------------------------------------------------------
+    section_title("Log Health Incident", "📋")
+
+    with st.form("health_log_form", clear_on_submit=True):
+        fc1, fc2 = st.columns(2, gap="medium")
+        with fc1:
+            animal_type = st.selectbox("Animal Type", ["Cattle", "Sheep", "Poultry", "Swine"])
+            count_affected = st.number_input("Number Affected", min_value=1, step=1)
+        with fc2:
+            severity = st.selectbox("Severity", ["Critical", "Moderate", "Minor"])
+            incident_date = st.date_input("Date of Incident")
+        symptoms   = st.text_input("Symptoms / Diagnosis", placeholder="e.g. Respiratory distress, limping")
+        treatment  = st.text_area("Treatment Given", placeholder="Describe treatment or medication administered...", height=80)
+        if st.form_submit_button("Log Incident"):
+            if symptoms:
+                st.success(
+                    f"Health incident logged: **{animal_type}** ({count_affected} affected) "
+                    f"— {severity} on {incident_date}"
+                )
+            else:
+                st.warning("Please enter symptoms or a diagnosis.")
+
+    spacer(24)
