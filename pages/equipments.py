@@ -105,19 +105,22 @@ def page_equipments():
                 unsafe_allow_html=True
             )
 
+        st.markdown("</div>", unsafe_allow_html=True)
+
     with c2:
         st.markdown(
         """
-        <div class='card' style='padding:12px 16px; margin-bottom:5px;'>
-            <div class='card-title' style='margin-bottom:0;'>⛽ Fuel Levels</div>
-        </div>
+        <div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title' style='margin-bottom:12px;'>⛽ Fuel Levels</div>
         """,
         unsafe_allow_html=True
-        )
+    )
 
         progress_bar("Diesel Tank", 65, "green")
         progress_bar("Petrol Tank", 40, "amber")
         progress_bar("Lubricants", 80, "blue")
+
+        st.markdown("</div>", unsafe_allow_html=True)
 
     spacer(24)
 

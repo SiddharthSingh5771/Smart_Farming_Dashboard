@@ -8,8 +8,6 @@ from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
-    card_start,
-    card_end,
 )
 
 try:
@@ -78,15 +76,32 @@ def _accuracy_gauge(value: float, title: str, color: str) -> go.Figure:
 def _tech_badge(icon: str, name: str, purpose: str, color: str) -> str:
     """Returns HTML for a technology badge card."""
     return f"""
-    <div class="tech-badge" style="border-color: {color}40;">
+    <div style="
+        background: rgba(255,255,255,0.04);
+        border: 1px solid {color}40;
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        transition: all 0.2s;
+    ">
         <div style="font-size: 1.6rem; min-width: 36px; text-align: center;">{icon}</div>
         <div>
             <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.95rem;">{name}</div>
             <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.78rem;">{purpose}</div>
         </div>
         <div style="margin-left: auto;">
-            <span style="background:{color}25; color:{color}; border:1px solid {color}40;
-                         border-radius:8px; padding:3px 8px; font-size:0.7rem; font-weight:600;">Active</span>
+            <span style="
+                background: {color}25;
+                color: {color};
+                border: 1px solid {color}40;
+                border-radius: 8px;
+                padding: 3px 8px;
+                font-size: 0.7rem;
+                font-weight: 600;
+            ">Active</span>
         </div>
     </div>
     """
@@ -95,9 +110,16 @@ def _tech_badge(icon: str, name: str, purpose: str, color: str) -> str:
 def _stat_pill(label: str, value: str) -> str:
     """Returns HTML for a small stat pill."""
     return f"""
-    <div class="stat-pill">
-        <div class="stat-pill-value">{value}</div>
-        <div class="stat-pill-label">{label}</div>
+    <div style="
+        background: rgba(255,255,255,0.06);
+        border: 1px solid {COLOR_SCHEME['border']};
+        border-radius: 12px;
+        padding: 10px 16px;
+        text-align: center;
+        flex: 1;
+    ">
+        <div style="font-size: 1.4rem; font-weight: 800; color: {COLOR_SCHEME['title']};">{value}</div>
+        <div style="font-size: 0.72rem; color: {COLOR_SCHEME['muted']}; margin-top: 2px;">{label}</div>
     </div>
     """
 
@@ -119,8 +141,12 @@ def page_about():
     # -------------------------------------------------------------------------
     st.markdown(
         f"""
-        <div class="hero-card" style="text-align:center; padding:36px; display:block;">
-            <div class="hero-icon-bg">🌿</div>
+        <div class="card" style="
+            background: linear-gradient(135deg, rgba(22,101,52,0.3) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(34,197,94,0.2);
+            padding: 36px;
+            text-align: center;
+        ">
             <div style="font-size: 3.5rem; margin-bottom: 10px;">🌿</div>
             <div style="font-size: 1.8rem; font-weight: 800; color: {COLOR_SCHEME['title']}; margin-bottom: 8px;">
                 {APP_NAME}
@@ -154,14 +180,18 @@ def page_about():
 
     # --- Crop Model ---
     with col_crop:
-        card_start("Crop Recommendation Model", "🌱")
+        st.markdown(
+            '<div class="card" style="margin-bottom:4px;">'
+            '<div class="card-header">🌱 Crop Recommendation Model</div></div>',
+            unsafe_allow_html=True,
+        )
         fig_crop = _accuracy_gauge(CROP_MODEL_ACCURACY, "Test Accuracy", COLOR_SCHEME["green"])
         st.plotly_chart(fig_crop, use_container_width=True, config={"displayModeBar": False})
 
         # Stat pills row
         st.markdown(
             f"""
-            <div class="grid-3" style="margin-top:4px;">
+            <div style="display: flex; gap: 8px; margin-top: 4px;">
                 {_stat_pill("Algorithm", "Random Forest")}
                 {_stat_pill("Training Samples", f"{CROP_DATASET_SIZE:,}")}
                 {_stat_pill("Crop Classes", str(CROP_MODEL_CLASSES))}
@@ -184,17 +214,20 @@ def page_about():
             """,
             unsafe_allow_html=True,
         )
-        card_end()
 
     # --- Disease Model ---
     with col_disease:
-        card_start("Plant Disease Detection Model", "🦠")
+        st.markdown(
+            '<div class="card" style="margin-bottom:4px;">'
+            '<div class="card-header">🦠 Plant Disease Detection Model</div></div>',
+            unsafe_allow_html=True,
+        )
         fig_disease = _accuracy_gauge(DISEASE_MODEL_ACCURACY, "Validation Accuracy", COLOR_SCHEME["amber"])
         st.plotly_chart(fig_disease, use_container_width=True, config={"displayModeBar": False})
 
         st.markdown(
             f"""
-            <div class="grid-3" style="margin-top:4px;">
+            <div style="display: flex; gap: 8px; margin-top: 4px;">
                 {_stat_pill("Architecture", "MobileNetV2")}
                 {_stat_pill("Training Images", f"{DISEASE_DATASET_SIZE:,}")}
                 {_stat_pill("Disease Classes", str(DISEASE_MODEL_CLASSES))}
@@ -217,7 +250,6 @@ def page_about():
             """,
             unsafe_allow_html=True,
         )
-        card_end()
 
     spacer(28)
 
@@ -232,7 +264,11 @@ def page_about():
     t1, t2, t3 = st.columns(3, gap="large")
 
     with t1:
-        card_start("Frontend & Visualization", "🎨")
+        st.markdown(
+            '<div class="card" style="margin-bottom:4px;">'
+            '<div class="card-header">🎨 Frontend & Visualization</div></div>',
+            unsafe_allow_html=True,
+        )
         st.markdown(
             _tech_badge("⚡", "Streamlit", "Web application framework", "#3b82f6") +
             _tech_badge("📈", "Plotly", "Interactive charts & graphs", "#8b5cf6") +
@@ -240,10 +276,13 @@ def page_about():
             _tech_badge("🗺️", "Folium", "Interactive map visualizations", "#22c55e"),
             unsafe_allow_html=True,
         )
-        card_end()
 
     with t2:
-        card_start("Machine Learning & AI", "🤖")
+        st.markdown(
+            '<div class="card" style="margin-bottom:4px;">'
+            '<div class="card-header">🤖 Machine Learning & AI</div></div>',
+            unsafe_allow_html=True,
+        )
         st.markdown(
             _tech_badge("🌲", "scikit-learn", "RandomForest crop model", "#22c55e") +
             _tech_badge("🧠", "TensorFlow / Keras", "MobileNetV2 disease detection", "#f59e0b") +
@@ -251,10 +290,13 @@ def page_about():
             _tech_badge("🔢", "NumPy / Pandas", "Data processing & analysis", "#3b82f6"),
             unsafe_allow_html=True,
         )
-        card_end()
 
     with t3:
-        card_start("APIs & Infrastructure", "🔌")
+        st.markdown(
+            '<div class="card" style="margin-bottom:4px;">'
+            '<div class="card-header">🔌 APIs & Infrastructure</div></div>',
+            unsafe_allow_html=True,
+        )
         st.markdown(
             _tech_badge("🌤️", "OpenWeatherMap API", "Live weather + 5-day forecast", "#f59e0b") +
             _tech_badge("📡", "Requests", "HTTP client for API calls", "#64748b") +
@@ -262,7 +304,6 @@ def page_about():
             _tech_badge("🔐", "python-dotenv", "Secure API key management", "#ef4444"),
             unsafe_allow_html=True,
         )
-        card_end()
 
     spacer(28)
 

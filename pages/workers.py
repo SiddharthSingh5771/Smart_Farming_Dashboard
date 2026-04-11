@@ -49,7 +49,7 @@ def page_workers():
         kpi_card(
             "Pending Tasks",
             "12",
-            "▼ 3",
+            "▼ -3",
             "amber",
             ""
         )
@@ -69,7 +69,7 @@ def page_workers():
     # WORKER LIST
     # -------------------------------------------------------------------------
     st.markdown(
-        f"""<div class="card"><div class="card-title">👷 Team Members</div></div>""",
+        f"""<div class="card"><div class="card-title">👷 Team Members</div>""",
         unsafe_allow_html=True
     )
 
@@ -103,6 +103,8 @@ def page_workers():
             """,
             unsafe_allow_html=True
         )
+
+    st.markdown("</div>", unsafe_allow_html=True)
 
     spacer(24)
 
