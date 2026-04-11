@@ -327,10 +327,21 @@ def top_header():
         st.date_input("To Date", value=None, format="DD/MM/YYYY", label_visibility="collapsed")
 
     with c4:
+        _summary = (
+            "Module,Metric,Value\n"
+            "Farm Overview,Field Health,92% Optimal\n"
+            "Finance,Net Profit Margin,43.2%\n"
+            "Finance,Revenue YTD,$145250\n"
+            "Plantation,Cultivated Area,450 Hectares\n"
+            "Livestock,Total Animals,650\n"
+            "Workers,Active Workers,45\n"
+            "Equipment,Operational Units,95\n"
+        )
         st.download_button(
-            "Download Report 📥",
-            data=b"demo export",
-            file_name="smart_farming_report.txt",
+            "Download Report \U0001f4e5",
+            data=_summary,
+            file_name="smart_farming_summary.csv",
+            mime="text/csv",
             use_container_width=True
         )
 
@@ -403,25 +414,27 @@ with st.sidebar:
         None,
         [
             "Dashboard",
-            "Finance",
             "Plantation",
+            "Finance",
             "Livestock",
             "Reports",
             "Workers",
             "Equipments",
             "Messages",
-            "Notifications"
+            "Notifications",
+            "About"
         ],
         icons=[
             "grid",
-            "cash",
             "tree",
+            "cash",
             "heart-pulse",
             "file-earmark-text",
             "people",
             "tools",
             "chat-left-text",
-            "bell"
+            "bell",
+            "info-circle"
         ],
         default_index=0,
         styles={

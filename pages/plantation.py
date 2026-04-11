@@ -1,21 +1,23 @@
 # pages/plantation.py
-# Plantation Page - Crop recommendation and disease detection
+# Plantation Page - Overview, Crop Recommendation, and Disease Detection
 
 import streamlit as st
 import numpy as np
 from PIL import Image
 import joblib
 from tensorflow.keras.models import load_model
+import plotly.graph_objects as go
 
 from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
     kpi_card,
-    card_start,
-    card_end,
     empty_state,
-    result_display
+    result_display,
+    apply_dark_plotly,
+    progress_bar,
+    section_title
 )
 
 
@@ -37,228 +39,500 @@ DISEASE_CLASSES = [
     'Tomato___Tomato_Yellow_Leaf_Curl_Virus', 'Tomato___Tomato_mosaic_virus', 'Tomato___healthy'
 ]
 
+DISEASE_TREATMENTS = {
+    "Apple_scab":           "Apply fungicides like captan or mancozeb. Remove fallen leaves.",
+    "Black_rot":            "Prune infected branches. Use copper-based fungicide sprays.",
+    "Cedar_apple_rust":     "Apply myclobutanil fungicide early in the season.",
+    "Powdery_mildew":       "Use sulfur or potassium bicarbonate sprays. Improve air circulation.",
+    "Cercospora_leaf_spot": "Apply mancozeb or chlorothalonil fungicide. Rotate crops.",
+    "Common_rust":          "Plant resistant varieties. Apply triazole fungicide if severe.",
+    "Northern_Leaf_Blight": "Use certified disease-free seeds. Apply strobilurin fungicide.",
+    "Bacterial_spot":       "Use copper-based bactericides. Avoid overhead irrigation.",
+    "Early_blight":         "Remove infected leaves. Apply chlorothalonil or mancozeb.",
+    "Late_blight":          "Apply metalaxyl-based fungicide immediately. Destroy infected plants.",
+    "Leaf_Mold":            "Improve ventilation. Apply copper fungicide.",
+    "Septoria_leaf_spot":   "Remove lower leaves. Apply mancozeb or chlorothalonil.",
+    "Target_Spot":          "Apply strobilurin or tebuconazole fungicide.",
+    "Yellow_Leaf_Curl_Virus": "Control whitefly populations. Remove and destroy infected plants.",
+    "mosaic_virus":         "Remove infected plants. Control aphid vectors.",
+    "Leaf_scorch":          "Ensure adequate irrigation. Remove and destroy infected leaves.",
+    "Haunglongbing":        "No cure available. Remove affected trees and control psyllid insects.",
+    "Esca":                 "Prune infected wood. Apply systemic fungicide.",
+    "Leaf_blight":          "Apply copper fungicide. Avoid wetting foliage.",
+    "healthy":              "Plant appears healthy. Continue regular monitoring and care.",
+}
+
+
+def _get_treatment(disease_class):
+    for key, advice in DISEASE_TREATMENTS.items():
+        if key.lower() in disease_class.lower():
+            return advice
+    return "Consult an agronomist for a detailed treatment plan."
+
 
 @st.cache_resource
-def load_ml_models():
-    """Load ML models with caching."""
-    crop_model = None
-    disease_model = None
-
+def _load_crop_model():
     try:
-        crop_model = joblib.load('crop_app_model.pkl')
+        return joblib.load('crop_app_model.pkl')
     except FileNotFoundError:
-        pass
-    except Exception as e:
-        st.error(f"Error loading crop model: {str(e)}")
+        return None
 
+
+@st.cache_resource
+def _load_disease_model():
     try:
-        disease_model = load_model('disease_model.h5')
+        return load_model('disease_model.h5')
     except FileNotFoundError:
-        pass
-    except Exception as e:
-        st.error(f"Error loading disease model: {str(e)}")
+        return None
 
-    return crop_model, disease_model
 
+# =============================================================================
+# SECTION HEADER HELPER
+# =============================================================================
+
+def _section_banner(icon, title, subtitle, accent):
+    """Full-width banner that acts as a clear section divider."""
+    st.markdown(
+        f"""
+        <div style="
+            background: linear-gradient(135deg, {accent}22 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid {accent}44;
+            border-left: 4px solid {accent};
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin: 8px 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        ">
+            <div style="font-size: 2.4rem;">{icon}</div>
+            <div>
+                <div style="font-size: 1.25rem; font-weight: 800;
+                            color: {COLOR_SCHEME['title']}; line-height: 1.2;">
+                    {title}
+                </div>
+                <div style="font-size: 0.88rem; color: {COLOR_SCHEME['muted']}; margin-top: 3px;">
+                    {subtitle}
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# =============================================================================
+# PAGE
+# =============================================================================
 
 def page_plantation():
     """
-    Plantation management page with crop recommendation and disease detection.
-    Includes overview, ML-based crop recommendation, and disease detection.
+    Plantation management page.
+    Shows Overview KPIs, Crop Recommendation, and Disease Detection as
+    clearly-labelled, always-visible sections.
     """
-    # -------------------------------------------------------------------------
-    # PAGE HEADER
-    # -------------------------------------------------------------------------
     page_title("Plantation", "Crop & Disease Management")
     spacer(10)
 
     # -------------------------------------------------------------------------
-    # TAB NAVIGATION
+    # FARM OVERVIEW KPIs
     # -------------------------------------------------------------------------
-    tabs = st.tabs(["Overview", "🌿 Crop Recommendation", "🦠 Disease Detection"])
+    k1, k2, k3, k4 = st.columns(4, gap="large")
+    with k1:
+        kpi_card("Total Cultivated Area", "450 ha",   "▲ +12%",             "green", "")
+    with k2:
+        kpi_card("Active Crops",          "12 Types", "Diverse portfolio",  "green", "")
+    with k3:
+        kpi_card("Harvest In Progress",   "3 Fields", "On schedule",        "amber", "")
+    with k4:
+        kpi_card("Soil Health Score",     "7.8 / 10", "Good condition",     "green", "")
 
-    # -------------------------------------------------------------------------
-    # TAB 1: OVERVIEW
-    # -------------------------------------------------------------------------
-    with tabs[0]:
-        k1, k2, k3, k4 = st.columns(4, gap="large")
+    spacer(10)
 
-        with k1:
-            kpi_card(
-                "Total Cultivated Area",
-                "450 Hectares",
-                "▲ +12%",
-                "green",
-                ""
+    # Crop schedule inside an expander so it doesn't crowd the AI tools
+    with st.expander("View Active Crop Schedule & Growth Chart", expanded=False):
+        ov1, ov2 = st.columns([1.4, 1], gap="medium")
+
+        with ov1:
+            st.markdown(
+                """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+                <div class='card-title'>Crop Growth Progress (%)</div>""",
+                unsafe_allow_html=True
             )
-
-        with k2:
-            kpi_card(
-                "Active Crops",
-                "12 Types",
-                "Diverse portfolio",
-                "green",
-                ""
+            weeks = ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6", "Wk 7", "Wk 8"]
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(
+                x=weeks, y=[10, 22, 35, 48, 62, 74, 85, 92],
+                name="Rice – Field A",
+                line=dict(color=COLOR_SCHEME["green"], width=3),
+                mode='lines+markers', marker=dict(size=6)
+            ))
+            fig.add_trace(go.Scatter(
+                x=weeks, y=[8, 18, 30, 44, 55, 68, 78, 88],
+                name="Wheat – Field B",
+                line=dict(color=COLOR_SCHEME["blue"], width=2, dash='dot'),
+                mode='lines+markers', marker=dict(size=6)
+            ))
+            fig.add_trace(go.Scatter(
+                x=weeks, y=[15, 28, 42, 56, 66, 72, 80, 95],
+                name="Tomato – Field C",
+                line=dict(color=COLOR_SCHEME["amber"], width=2),
+                mode='lines+markers', marker=dict(size=6)
+            ))
+            fig.update_layout(
+                yaxis=dict(range=[0, 105]),
+                legend=dict(orientation="h", y=1.12, x=0)
             )
+            st.plotly_chart(apply_dark_plotly(fig, 280), use_container_width=True)
+            st.markdown("</div>", unsafe_allow_html=True)
 
-        with k3:
-            kpi_card(
-                "Harvest in Progress",
-                "3 Fields",
-                "On schedule",
-                "amber",
-                ""
+        with ov2:
+            st.markdown(
+                """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+                <div class='card-title'>Soil Health Indicators</div>""",
+                unsafe_allow_html=True
             )
+            spacer(8)
+            progress_bar("Nitrogen (N) Level",    72, "green")
+            progress_bar("Phosphorus (P) Level",  55, "amber")
+            progress_bar("Potassium (K) Level",   81, "green")
+            progress_bar("Organic Matter",         48, "amber")
+            progress_bar("Moisture Content",       65, "blue")
+            st.markdown("</div>", unsafe_allow_html=True)
 
-        with k4:
-            kpi_card(
-                "Soil Health Score",
-                "7.8/10",
-                "Good",
-                "green",
-                ""
-            )
+        spacer(10)
 
-        spacer(24)
-
-        # Plantation Overview Content
         st.markdown(
-            f"""
-            <div class="card" style="text-align:center; padding:40px 20px;">
-                <div style="font-size:3rem; margin-bottom:15px;">🌱</div>
-                <div style="font-size:1.1rem; color:{COLOR_SCHEME['title']}; margin-bottom:10px;">
-                    Plantation Analytics Coming Soon
-                </div>
-                <div style="color:{COLOR_SCHEME['muted']};">
-                    Detailed crop performance, growth tracking, and yield predictions
-                </div>
-            </div>
-            """,
+            """<div class='card' style='padding:12px 16px; margin-bottom:10px;'>
+            <div class='card-title'>Active Crop Schedule</div>""",
             unsafe_allow_html=True
         )
+        crops_data = [
+            ("Rice (Sona Masoori)",  "Field A – North",   "Aug 01", "Nov 15", "92%",  "Growing",   "green"),
+            ("Wheat (Sharbati)",     "Field B – South",   "Sep 10", "Jan 20", "88%",  "Growing",   "green"),
+            ("Tomato (Hybrid)",      "Field C – East",    "Sep 15", "Dec 10", "65%",  "Attention", "amber"),
+            ("Potato (Jyoti)",       "Field D – West",    "Jul 20", "Oct 30", "100%", "Harvest",   "blue"),
+            ("Maize (Pioneer)",      "Field E – Central", "Aug 25", "Nov 30", "41%",  "Low Growth","red"),
+        ]
+        st.markdown(
+            f"""<div style="display:flex; padding:8px 0; border-bottom:2px solid {COLOR_SCHEME['border']};
+                font-size:0.8rem; color:{COLOR_SCHEME['muted']}; font-weight:600; text-transform:uppercase;">
+                <div style="flex:2;">Crop</div><div style="flex:2;">Field</div>
+                <div style="flex:1; text-align:center;">Sown</div>
+                <div style="flex:1; text-align:center;">Harvest</div>
+                <div style="flex:1; text-align:center;">Progress</div>
+                <div style="flex:1; text-align:right;">Status</div>
+            </div>""",
+            unsafe_allow_html=True
+        )
+        for crop_name, field, sown, harvest, progress, status, color in crops_data:
+            badge_cls = f"b-{color}"
+            st.markdown(
+                f"""<div style="display:flex; align-items:center;
+                    padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                    <div style="flex:2; font-weight:600; color:{COLOR_SCHEME['title']}; font-size:0.9rem;">{crop_name}</div>
+                    <div style="flex:2; color:{COLOR_SCHEME['muted']}; font-size:0.85rem;">{field}</div>
+                    <div style="flex:1; text-align:center; color:{COLOR_SCHEME['muted']}; font-size:0.82rem;">{sown}</div>
+                    <div style="flex:1; text-align:center; color:{COLOR_SCHEME['text']}; font-size:0.82rem;">{harvest}</div>
+                    <div style="flex:1; text-align:center; font-weight:700; color:{COLOR_SCHEME['text']};">{progress}</div>
+                    <div style="flex:1; text-align:right;"><span class="badge {badge_cls}">{status}</span></div>
+                </div>""",
+                unsafe_allow_html=True
+            )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    # -------------------------------------------------------------------------
-    # TAB 2: CROP RECOMMENDATION
-    # -------------------------------------------------------------------------
-    with tabs[1]:
-        crop_model, _ = load_ml_models()
+    spacer(12)
 
-        if crop_model:
-            c1, c2 = st.columns([1, 2], gap="large")
+    # =========================================================================
+    # SECTION 1 — CROP RECOMMENDATION
+    # =========================================================================
+    _section_banner(
+        "🌱",
+        "AI Crop Recommendation",
+        "Enter your soil & climate parameters to get the best crop suggestion powered by Random Forest (99.09% accuracy)",
+        COLOR_SCHEME["green"]
+    )
 
-            # Input form
-            with c1:
-                card_start("Soil & Climate Data", "🌱")
+    crop_model = _load_crop_model()
 
-                N = st.number_input("Nitrogen (N)", 0, 140, 50)
-                P = st.number_input("Phosphorus (P)", 5, 145, 50)
-                K = st.number_input("Potassium (K)", 5, 205, 50)
-                temp = st.number_input("Temperature (°C)", 8.0, 45.0, 25.0)
-                humidity = st.number_input("Humidity (%)", 14.0, 100.0, 70.0)
-                ph = st.number_input("pH Level", 3.0, 10.0, 6.5)
-                rain = st.number_input("Rainfall (mm)", 20.0, 300.0, 100.0)
+    if crop_model:
+        cr_left, cr_right = st.columns([1, 1.6], gap="large")
 
-                if st.button("🌱 Recommend Crop", use_container_width=True):
-                    features = np.array([[N, P, K, temp, humidity, ph, rain]])
-                    st.session_state['crop_result'] = crop_model.predict(features)[0]
+        with cr_left:
+            st.markdown(
+                f"""<div class='card' style='padding:16px 20px;'>
+                <div class='card-title' style='margin-bottom:16px;'>Soil & Climate Parameters</div>""",
+                unsafe_allow_html=True
+            )
 
-                card_end()
+            N        = st.number_input("Nitrogen (N)",       0,    140,   50, key="cr_N")
+            P        = st.number_input("Phosphorus (P)",     5,    145,   50, key="cr_P")
+            K        = st.number_input("Potassium (K)",      5,    205,   50, key="cr_K")
+            temp     = st.number_input("Temperature (°C)",   8.0,  45.0,  25.0, key="cr_T")
+            humidity = st.number_input("Humidity (%)",       14.0, 100.0, 70.0, key="cr_H")
+            ph       = st.number_input("pH Level",           3.0,  10.0,  6.5,  key="cr_ph")
+            rain     = st.number_input("Rainfall (mm)",      20.0, 300.0, 100.0, key="cr_R")
 
-            # Result display
-            with c2:
+            if st.button("🌱 Recommend Crop", use_container_width=True, key="cr_btn"):
+                features = np.array([[N, P, K, temp, humidity, ph, rain]])
+                predicted = crop_model.predict(features)[0]
+                try:
+                    proba   = crop_model.predict_proba(features)[0]
+                    classes = crop_model.classes_
+                    top3_idx = np.argsort(proba)[::-1][:3]
+                    top3 = [(classes[i], proba[i]) for i in top3_idx]
+                except AttributeError:
+                    top3 = [(predicted, 1.0)]
+                st.session_state['crop_result'] = predicted
+                st.session_state['crop_top3']   = top3
+                st.session_state['crop_inputs'] = (N, P, K, temp, humidity, ph, rain)
+
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        with cr_right:
+            if 'crop_result' in st.session_state:
+                crop_name = st.session_state['crop_result'].capitalize()
+                top3      = st.session_state.get('crop_top3', [])
+                inputs    = st.session_state.get('crop_inputs', ())
+
+                # Primary result
                 st.markdown(
-                    "<div class='card' style='display:flex; align-items:center; "
-                    "justify-content:center; min-height:400px;'>",
-                    unsafe_allow_html=True
-                )
-
-                if 'crop_result' in st.session_state:
-                    result_display(
-                        "Best Crop",
-                        st.session_state['crop_result'].capitalize(),
-                        "High Yield Expected",
-                        "b-green"
-                    )
-                else:
-                    empty_state("🌿", "Enter soil parameters and click Recommend")
-
-                st.markdown("</div>", unsafe_allow_html=True)
-        else:
-            st.error("Crop model not found. Ensure 'crop_app_model.pkl' exists.")
-
-    # -------------------------------------------------------------------------
-    # TAB 3: DISEASE DETECTION
-    # -------------------------------------------------------------------------
-    with tabs[2]:
-        _, disease_model = load_ml_models()
-
-        if disease_model:
-            c1, c2 = st.columns([1, 1], gap="large")
-
-            # Upload form
-            with c1:
-                card_start("Upload Plant Leaf", "📷")
-
-                uploaded_file = st.file_uploader(
-                    "Choose image...",
-                    type=["jpg", "png", "jpeg"]
-                )
-
-                if uploaded_file:
-                    image = Image.open(uploaded_file)
-                    st.image(image, caption='Uploaded', use_container_width=True)
-
-                    if st.button("🦠 Analyze", use_container_width=True):
-                        # Preprocess image
-                        img = image.resize((224, 224))
-                        img_array = np.array(img)
-
-                        # Handle RGBA images
-                        if img_array.shape[-1] == 4:
-                            img_array = img_array[..., :3]
-
-                        img_array = np.expand_dims(img_array / 255.0, axis=0)
-
-                        # Make prediction
-                        predictions = disease_model.predict(img_array)
-                        st.session_state['disease_result'] = {
-                            "class": DISEASE_CLASSES[np.argmax(predictions)],
-                            "conf": np.max(predictions)
-                        }
-
-                card_end()
-
-            # Result display
-            with c2:
-                st.markdown(
-                    "<div class='card' style='min-height:400px; display:flex; "
-                    "align-items:center; justify-content:center;'>",
-                    unsafe_allow_html=True
-                )
-
-                if 'disease_result' in st.session_state:
-                    res = st.session_state['disease_result']
-                    name = res['class'].replace("___", " - ").replace("_", " ")
-                    is_healthy = "healthy" in name.lower()
-                    color = COLOR_SCHEME['green'] if is_healthy else COLOR_SCHEME['red']
-                    icon = "✅" if is_healthy else "⚠️"
-
-                    st.markdown(
-                        f"""
-                        <div style="text-align:center;">
-                            <div style="font-size:3rem; font-weight:900; color:{color};">
-                                {icon} {name}
-                            </div>
-                            <div style="color:{COLOR_SCHEME['muted']}">
-                                Confidence: {res['conf']*100:.1f}%
-                            </div>
+                    f"""<div class='card' style='text-align:center; padding:28px 20px;'>
+                        <div style='font-size:3rem; margin-bottom:10px;'>🌾</div>
+                        <div style='font-size:0.85rem; color:{COLOR_SCHEME['muted']}; margin-bottom:6px;'>
+                            Recommended Crop
                         </div>
-                        """,
+                        <div style='font-size:2.4rem; font-weight:800; color:{COLOR_SCHEME['title']};
+                                    margin-bottom:14px;'>
+                            {crop_name}
+                        </div>
+                        <span class='badge b-green'>High Yield Expected</span>
+                    </div>""",
+                    unsafe_allow_html=True
+                )
+
+                spacer(10)
+
+                # Alternative crops
+                if len(top3) > 1:
+                    st.markdown(
+                        f"""<div class='card' style='padding:14px 18px;'>
+                        <div class='card-title' style='margin-bottom:12px;'>Alternative Recommendations</div>""",
                         unsafe_allow_html=True
                     )
-                else:
-                    empty_state("🔍", "Upload leaf image and click Analyze")
+                    for i, (alt_crop, prob) in enumerate(top3[1:], 2):
+                        pct = int(prob * 100)
+                        bar_color = COLOR_SCHEME["blue"] if i == 2 else COLOR_SCHEME["amber"]
+                        st.markdown(
+                            f"""<div style='margin-bottom:14px;'>
+                                <div style='display:flex; justify-content:space-between;
+                                            font-size:0.88rem; margin-bottom:5px;'>
+                                    <span style='color:{COLOR_SCHEME['text']};'>
+                                        #{i} {alt_crop.capitalize()}
+                                    </span>
+                                    <span style='font-weight:600; color:{COLOR_SCHEME['muted']};'>
+                                        {pct}%
+                                    </span>
+                                </div>
+                                <div style='width:100%; height:10px; background:rgba(255,255,255,0.08);
+                                            border-radius:5px; overflow:hidden;'>
+                                    <div style='width:{pct}%; height:100%; background:{bar_color};
+                                                border-radius:5px;'></div>
+                                </div>
+                            </div>""",
+                            unsafe_allow_html=True
+                        )
+                    st.markdown("</div>", unsafe_allow_html=True)
 
-                st.markdown("</div>", unsafe_allow_html=True)
-        else:
-            st.error("Disease model not found. Ensure 'disease_model.h5' exists.")
+                # Input summary
+                if inputs:
+                    N_, P_, K_, T_, H_, pH_, R_ = inputs
+                    st.markdown(
+                        f"""<div style='padding:12px 16px; background:rgba(255,255,255,0.03);
+                            border-radius:12px; border:1px solid {COLOR_SCHEME['border']};
+                            margin-top:10px;'>
+                            <div style='font-size:0.78rem; color:{COLOR_SCHEME['muted']};
+                                        font-weight:600; margin-bottom:8px;'>INPUT SUMMARY</div>
+                            <div style='display:grid; grid-template-columns:1fr 1fr;
+                                        gap:6px; font-size:0.82rem; color:{COLOR_SCHEME['text']};'>
+                                <span>N: {N_} | P: {P_} | K: {K_}</span>
+                                <span>Temp: {T_}°C | Humidity: {H_}%</span>
+                                <span>pH: {pH_}</span>
+                                <span>Rainfall: {R_} mm</span>
+                            </div>
+                        </div>""",
+                        unsafe_allow_html=True
+                    )
+            else:
+                st.markdown(
+                    f"""<div class='card' style='text-align:center; padding:80px 20px;'>
+                        <div style='font-size:3rem; margin-bottom:14px;'>🌿</div>
+                        <div style='color:{COLOR_SCHEME['muted']}; font-size:0.95rem;'>
+                            Enter soil parameters on the left and click<br>
+                            <strong style='color:{COLOR_SCHEME['title']};'>Recommend Crop</strong>
+                            to see AI results
+                        </div>
+                    </div>""",
+                    unsafe_allow_html=True
+                )
+    else:
+        st.error(
+            "Crop model not found. Run `train_crop_model.py` to generate `crop_app_model.pkl`."
+        )
+
+    spacer(24)
+
+    # =========================================================================
+    # SECTION 2 — DISEASE DETECTION
+    # =========================================================================
+    _section_banner(
+        "🦠",
+        "Plant Disease Detection",
+        "Upload a leaf photo to detect diseases using MobileNetV2 deep learning (87.5% accuracy) with treatment advice",
+        COLOR_SCHEME["amber"]
+    )
+
+    disease_model = _load_disease_model()
+
+    if disease_model:
+        dd_left, dd_right = st.columns([1, 1.3], gap="large")
+
+        with dd_left:
+            st.markdown(
+                f"""<div class='card' style='padding:16px 20px;'>
+                <div class='card-title' style='margin-bottom:16px;'>Upload Plant Leaf Image</div>""",
+                unsafe_allow_html=True
+            )
+
+            uploaded_file = st.file_uploader(
+                "Choose an image (JPG / PNG)",
+                type=["jpg", "png", "jpeg"],
+                key="dd_upload"
+            )
+
+            if uploaded_file:
+                image = Image.open(uploaded_file)
+                st.image(image, caption="Uploaded Image", use_container_width=True)
+
+                if st.button("🔬 Analyze Disease", use_container_width=True, key="dd_btn"):
+                    with st.spinner("Analyzing leaf image..."):
+                        img = image.resize((224, 224))
+                        img_array = np.array(img)
+                        if img_array.shape[-1] == 4:
+                            img_array = img_array[..., :3]
+                        img_array = np.expand_dims(img_array / 255.0, axis=0)
+
+                        predictions = disease_model.predict(img_array)
+                        top_idx     = int(np.argmax(predictions))
+                        top_conf    = float(np.max(predictions))
+                        top3_idx    = np.argsort(predictions[0])[::-1][:3]
+                        top3        = [
+                            (DISEASE_CLASSES[i], float(predictions[0][i]))
+                            for i in top3_idx
+                        ]
+
+                        st.session_state['disease_result'] = {
+                            "class": DISEASE_CLASSES[top_idx],
+                            "conf":  top_conf,
+                            "top3":  top3
+                        }
+
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        with dd_right:
+            if 'disease_result' in st.session_state:
+                res        = st.session_state['disease_result']
+                raw_name   = res['class']
+                disp_name  = raw_name.replace("___", " – ").replace("_", " ")
+                is_healthy = "healthy" in raw_name.lower()
+                accent     = COLOR_SCHEME['green'] if is_healthy else COLOR_SCHEME['red']
+                icon       = "✅" if is_healthy else "⚠️"
+                treatment  = _get_treatment(raw_name)
+
+                # Primary result card
+                st.markdown(
+                    f"""<div class='card' style='text-align:center; padding:28px 20px;
+                        border-color:{accent}44;'>
+                        <div style='font-size:2.8rem;'>{icon}</div>
+                        <div style='font-size:0.85rem; color:{COLOR_SCHEME['muted']};
+                                    margin:10px 0 4px 0;'>Detected Condition</div>
+                        <div style='font-size:1.6rem; font-weight:800; color:{accent};
+                                    line-height:1.3; margin-bottom:10px;'>
+                            {disp_name}
+                        </div>
+                        <span class='badge {"b-green" if is_healthy else "b-red"}'>
+                            Confidence: {res['conf']*100:.1f}%
+                        </span>
+                    </div>""",
+                    unsafe_allow_html=True
+                )
+
+                spacer(10)
+
+                # Treatment card
+                if not is_healthy:
+                    st.markdown(
+                        f"""<div style='padding:16px 18px;
+                            background:rgba(239,68,68,0.08);
+                            border-radius:14px;
+                            border-left:4px solid {COLOR_SCHEME['red']};
+                            margin-bottom:14px;'>
+                            <div style='font-weight:700; color:{COLOR_SCHEME['red']};
+                                        font-size:0.92rem; margin-bottom:8px;'>
+                                💊 Treatment Recommendation
+                            </div>
+                            <div style='font-size:0.87rem; color:{COLOR_SCHEME['text']};
+                                        line-height:1.7;'>
+                                {treatment}
+                            </div>
+                        </div>""",
+                        unsafe_allow_html=True
+                    )
+
+                # Alternative matches
+                top3 = res.get("top3", [])
+                if len(top3) > 1:
+                    st.markdown(
+                        f"""<div class='card' style='padding:14px 18px;'>
+                        <div class='card-title' style='margin-bottom:12px;'>Other Possible Matches</div>""",
+                        unsafe_allow_html=True
+                    )
+                    for alt_class, alt_conf in top3[1:]:
+                        alt_name = alt_class.replace("___", " – ").replace("_", " ")
+                        alt_pct  = int(alt_conf * 100)
+                        st.markdown(
+                            f"""<div style='margin-bottom:10px;'>
+                                <div style='display:flex; justify-content:space-between;
+                                            font-size:0.82rem; margin-bottom:4px;'>
+                                    <span style='color:{COLOR_SCHEME['text']};'>{alt_name}</span>
+                                    <span style='color:{COLOR_SCHEME['muted']};'>{alt_pct}%</span>
+                                </div>
+                                <div style='width:100%; height:8px;
+                                            background:rgba(255,255,255,0.08);
+                                            border-radius:4px; overflow:hidden;'>
+                                    <div style='width:{alt_pct}%; height:100%;
+                                                background:{COLOR_SCHEME['blue']};
+                                                border-radius:4px;'></div>
+                                </div>
+                            </div>""",
+                            unsafe_allow_html=True
+                        )
+                    st.markdown("</div>", unsafe_allow_html=True)
+            else:
+                st.markdown(
+                    f"""<div class='card' style='text-align:center; padding:80px 20px;'>
+                        <div style='font-size:3rem; margin-bottom:14px;'>🔍</div>
+                        <div style='color:{COLOR_SCHEME['muted']}; font-size:0.95rem;'>
+                            Upload a leaf image on the left and click<br>
+                            <strong style='color:{COLOR_SCHEME['title']};'>Analyze Disease</strong>
+                            to see AI results
+                        </div>
+                    </div>""",
+                    unsafe_allow_html=True
+                )
+    else:
+        st.error(
+            "Disease model not found. Run `train_disease_model.py` to generate `disease_model.h5`."
+        )
+
+    spacer(24)

@@ -186,7 +186,7 @@ def page_about():
             unsafe_allow_html=True,
         )
         fig_crop = _accuracy_gauge(CROP_MODEL_ACCURACY, "Test Accuracy", COLOR_SCHEME["green"])
-        st.plotly_chart(fig_crop, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_crop, use_container_width=True)
 
         # Stat pills row
         st.markdown(
@@ -223,7 +223,7 @@ def page_about():
             unsafe_allow_html=True,
         )
         fig_disease = _accuracy_gauge(DISEASE_MODEL_ACCURACY, "Validation Accuracy", COLOR_SCHEME["amber"])
-        st.plotly_chart(fig_disease, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_disease, use_container_width=True)
 
         st.markdown(
             f"""
@@ -391,7 +391,7 @@ def page_about():
 
     spacer(28)
 
-    # -------------------------------------------------------------------------
+        # -------------------------------------------------------------------------
     # SECTION: SYSTEM ARCHITECTURE
     # -------------------------------------------------------------------------
     st.markdown(
@@ -399,63 +399,73 @@ def page_about():
         unsafe_allow_html=True,
     )
 
+    arch_nodes = [
+        ("🌐", "Data Sources", "Weather API<br>Farm Sensors", "59,130,246"),
+        ("⚙️", "Processing Layer", "Python · Pandas<br>NumPy", "245,158,11"),
+        ("🧠", "AI / ML Engine", "scikit-learn<br>TensorFlow", "34,197,94"),
+        ("📊", "Dashboard UI", "Streamlit<br>Plotly", "139,92,246"),
+        ("👨‍🌾", "End User", "Farmer<br>Agronomist", "16,185,129"),
+    ]
+
+    # Build node HTML
+    nodes_html = ""
+    for i, (icon, title, subtitle, rgb) in enumerate(arch_nodes):
+        node = f"""
+        <div style="
+            background: rgba({rgb},0.15);
+            border: 1px solid rgba({rgb},0.3);
+            border-radius: 14px;
+            padding: 16px 20px;
+            text-align: center;
+            min-width: 130px;
+        ">
+            <div style="font-size: 1.6rem;">{icon}</div>
+            <div style="
+                font-weight: 700;
+                color: {COLOR_SCHEME['title']};
+                font-size: 0.85rem;
+                margin-top: 6px;
+            ">{title}</div>
+            <div style="
+                color: {COLOR_SCHEME['muted']};
+                font-size: 0.72rem;
+            ">{subtitle}</div>
+        </div>
+        """
+        nodes_html += node
+
+        # Add arrow between nodes (not after last)
+        if i < len(arch_nodes) - 1:
+            nodes_html += f"""
+            <div style="
+                font-size: 1.5rem;
+                color: {COLOR_SCHEME['muted']};
+                margin: 0 8px;
+                display: flex;
+                align-items: center;
+            ">&#8594;</div>
+            """
+
     st.markdown(
         f"""
         <div class="card">
-            <div style="text-align: center; padding: 10px 0;">
-                <div style="display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap;">
-
-                    <div style="background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3);
-                                border-radius: 14px; padding: 16px 20px; text-align: center; min-width: 130px;">
-                        <div style="font-size: 1.6rem;">🌐</div>
-                        <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.85rem; margin-top: 6px;">Data Sources</div>
-                        <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.72rem;">Weather API<br>Farm Sensors</div>
-                    </div>
-
-                    <div style="font-size: 1.5rem; color: {COLOR_SCHEME['muted']}; margin: 0 8px;">→</div>
-
-                    <div style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
-                                border-radius: 14px; padding: 16px 20px; text-align: center; min-width: 130px;">
-                        <div style="font-size: 1.6rem;">⚙️</div>
-                        <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.85rem; margin-top: 6px;">Processing Layer</div>
-                        <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.72rem;">Python · Pandas<br>NumPy</div>
-                    </div>
-
-                    <div style="font-size: 1.5rem; color: {COLOR_SCHEME['muted']}; margin: 0 8px;">→</div>
-
-                    <div style="background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3);
-                                border-radius: 14px; padding: 16px 20px; text-align: center; min-width: 130px;">
-                        <div style="font-size: 1.6rem;">🧠</div>
-                        <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.85rem; margin-top: 6px;">AI / ML Engine</div>
-                        <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.72rem;">scikit-learn<br>TensorFlow</div>
-                    </div>
-
-                    <div style="font-size: 1.5rem; color: {COLOR_SCHEME['muted']}; margin: 0 8px;">→</div>
-
-                    <div style="background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3);
-                                border-radius: 14px; padding: 16px 20px; text-align: center; min-width: 130px;">
-                        <div style="font-size: 1.6rem;">📊</div>
-                        <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.85rem; margin-top: 6px;">Dashboard UI</div>
-                        <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.72rem;">Streamlit<br>Plotly</div>
-                    </div>
-
-                    <div style="font-size: 1.5rem; color: {COLOR_SCHEME['muted']}; margin: 0 8px;">→</div>
-
-                    <div style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
-                                border-radius: 14px; padding: 16px 20px; text-align: center; min-width: 130px;">
-                        <div style="font-size: 1.6rem;">👨‍🌾</div>
-                        <div style="font-weight: 700; color: {COLOR_SCHEME['title']}; font-size: 0.85rem; margin-top: 6px;">End User</div>
-                        <div style="color: {COLOR_SCHEME['muted']}; font-size: 0.72rem;">Farmer<br>Agronomist</div>
-                    </div>
-
+            <div style="text-align: center; padding: 10px 0; overflow-x: auto;">
+                <div style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0;
+                    flex-wrap: wrap;
+                    min-width: fit-content;
+                    margin: 0 auto;
+                ">
+                    {nodes_html}
                 </div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    spacer(28)
 
     # -------------------------------------------------------------------------
     # SECTION: FOOTER / ACKNOWLEDGEMENTS
@@ -465,7 +475,7 @@ def page_about():
         <div class="card" style="text-align: center; padding: 28px;">
             <div style="font-size: 0.85rem; color: {COLOR_SCHEME['muted']}; line-height: 1.8;">
                 <b style="color:{COLOR_SCHEME['title']};">Datasets:</b>
-                PlantVillage (Penn State University) &nbsp;·&nbsp; Crop Recommendation (Kaggle / Atharva Ingle)<br>
+                PlantVillage (Penn State University available on Kaggle) &nbsp;·&nbsp; Crop Recommendation (Kaggle / Atharva Ingle)<br>
                 <b style="color:{COLOR_SCHEME['title']};">Weather Data:</b>
                 OpenWeatherMap API (Free Tier)<br>
                 <b style="color:{COLOR_SCHEME['title']};">Framework:</b>
