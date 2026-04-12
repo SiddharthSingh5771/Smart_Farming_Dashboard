@@ -14,7 +14,7 @@ from components import (
 def page_notifications():
     """
     Notifications page.
-    Displays all alerts, updates, and notifications.
+    Displays all alerts, updates, and notifications with working filter buttons.
     """
     # -------------------------------------------------------------------------
     # PAGE HEADER
@@ -23,77 +23,77 @@ def page_notifications():
     spacer(10)
 
     # -------------------------------------------------------------------------
-    # NOTIFICATION FILTERS
+    # ALL NOTIFICATIONS DATA
     # -------------------------------------------------------------------------
-    c1, c2, c3, c4 = st.columns(4, gap="small")
+    all_notifications = {
+        "Today": [
+            ("📋", "New Harvest Report", "Report for this week ready for review",         "10:30 AM", "New",    "green",  "New"),
+            ("💧", "Low Water Alert",    "Field 2 irrigation system running low",          "9:45 AM",  "Alert",  "amber",  "Alerts"),
+            ("💬", "New Message",        "Maria sent you a message about irrigation",      "8:20 AM",  "Unread", "blue",   "Messages"),
+        ],
+        "Yesterday": [
+            ("🔧", "Maintenance Overdue",  "Tractor service due — Schedule immediately",  "Yesterday","Critical","red",   "Alerts"),
+            ("🌧️", "Weather Warning",      "Heavy rain expected tomorrow morning",        "Yesterday","Warning", "amber",  "Alerts"),
+            ("✅", "Task Completed",       "Field 3 harvesting completed successfully",    "Yesterday","Done",    "green",  "Completed"),
+        ],
+        "This Week": [
+            ("📦", "Inventory Update", "Fertilizer stock restocked successfully",          "3 days ago","Info",  "blue",   "New"),
+            ("⚙️", "System Update",    "Dashboard updated to latest version",              "4 days ago","Info",  "gray",   "New"),
+            ("👷", "New Worker Added", "Carlos Rodriguez joined the team",                 "5 days ago","New",   "green",  "New"),
+        ],
+    }
 
-    with c1:
-        st.button("🔔 All", use_container_width=True)
-    with c2:
-        st.button("⚠️ Alerts", use_container_width=True)
-    with c3:
-        st.button("💬 Messages", use_container_width=True)
-    with c4:
-        st.button("✅ Completed", use_container_width=True)
+    # -------------------------------------------------------------------------
+    # FILTER BUTTONS
+    # -------------------------------------------------------------------------
+    if "notif_filter" not in st.session_state:
+        st.session_state["notif_filter"] = "All"
+    if "notifs_cleared" not in st.session_state:
+        st.session_state["notifs_cleared"] = False
+    if "notifs_read" not in st.session_state:
+        st.session_state["notifs_read"] = False
+
+    c1, c2, c3, c4 = st.columns(4, gap="small")
+    filters = [("🔔 All", "All"), ("⚠️ Alerts", "Alerts"), ("💬 Messages", "Messages"), ("✅ Completed", "Completed")]
+    for col, (label, key) in zip([c1, c2, c3, c4], filters):
+        with col:
+            if st.button(label, use_container_width=True, key=f"filter_{key}"):
+                st.session_state["notif_filter"] = key
+                st.session_state["notifs_cleared"] = False
+
+    active_filter = st.session_state["notif_filter"]
 
     spacer(15)
 
     # -------------------------------------------------------------------------
-    # TODAY'S NOTIFICATIONS
+    # RENDER FILTERED NOTIFICATIONS
     # -------------------------------------------------------------------------
-    st.markdown(
-        f"<div style='font-size:0.9rem; color:{COLOR_SCHEME['muted']}; margin-bottom:10px;'>Today</div>",
-        unsafe_allow_html=True
-    )
+    if st.session_state["notifs_cleared"]:
+        st.markdown(
+            f'<div style="text-align:center;padding:40px 20px;'
+            f'color:{COLOR_SCHEME["muted"]};">No notifications to display.</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        for section, items in all_notifications.items():
+            filtered = [
+                item for item in items
+                if active_filter == "All" or item[7] == active_filter
+            ]
+            if not filtered:
+                continue
 
-    today_notifications = [
-        ("📋", "New Harvest Report", "Report for Sep 18 ready for review", "10:30 AM", "New", "green"),
-        ("💧", "Low Water Alert", "Field 2 irrigation system running low", "9:45 AM", "Alert", "amber"),
-        ("💬", "New Message", "Maria sent you a message about irrigation", "8:20 AM", "Unread", "blue"),
-    ]
-
-    for icon, title, msg, time_str, badge_text, badge_kind in today_notifications:
-        notification_item(icon, title, msg, time_str, badge_text, badge_kind)
-
-    spacer(20)
-
-    # -------------------------------------------------------------------------
-    # YESTERDAY'S NOTIFICATIONS
-    # -------------------------------------------------------------------------
-    st.markdown(
-        f"<div style='font-size:0.9rem; color:{COLOR_SCHEME['muted']}; margin-bottom:10px;'>Yesterday</div>",
-        unsafe_allow_html=True
-    )
-
-    yesterday_notifications = [
-        ("🔧", "Maintenance Overdue", "Tractor service due - Schedule immediately", "Yesterday", "Critical", "red"),
-        ("🌧️", "Weather Warning", "Heavy rain expected tomorrow morning", "Yesterday", "Warning", "amber"),
-        ("✅", "Task Completed", "Field 3 harvesting completed successfully", "Yesterday", "Done", "green"),
-    ]
-
-    for icon, title, msg, time_str, badge_text, badge_kind in yesterday_notifications:
-        notification_item(icon, title, msg, time_str, badge_text, badge_kind)
-
-    spacer(20)
-
-    # -------------------------------------------------------------------------
-    # OLDER NOTIFICATIONS
-    # -------------------------------------------------------------------------
-    st.markdown(
-        f"<div style='font-size:0.9rem; color:{COLOR_SCHEME['muted']}; margin-bottom:10px;'>This Week</div>",
-        unsafe_allow_html=True
-    )
-
-    older_notifications = [
-        ("📦", "Inventory Update", "Fertilizer stock restocked successfully", "Sep 14", "Info", "blue"),
-        ("⚙️", "System Update", "Dashboard updated to version 2.1", "Sep 13", "Info", "gray"),
-        ("👷", "New Worker Added", "Carlos Rodriguez joined the team", "Sep 12", "New", "green"),
-    ]
-
-    for icon, title, msg, time_str, badge_text, badge_kind in older_notifications:
-        notification_item(icon, title, msg, time_str, badge_text, badge_kind)
-
-    spacer(20)
+            st.markdown(
+                f"<div style='font-size:0.9rem; color:{COLOR_SCHEME['muted']}; margin-bottom:10px;'>{section}</div>",
+                unsafe_allow_html=True,
+            )
+            for icon, title, msg, time_str, badge_text, badge_kind, _cat in filtered:
+                # Dim already-read notifications
+                if st.session_state["notifs_read"]:
+                    badge_text = "Read"
+                    badge_kind = "gray"
+                notification_item(icon, title, msg, time_str, badge_text, badge_kind)
+            spacer(20)
 
     # -------------------------------------------------------------------------
     # ACTION BUTTONS
@@ -102,10 +102,13 @@ def page_notifications():
 
     with col2:
         if st.button("🗑️ Clear All Notifications", use_container_width=True):
-            st.success("All notifications cleared!")
+            st.session_state["notifs_cleared"] = True
+            st.session_state["notifs_read"] = False
+            st.rerun()
 
     spacer(10)
 
     with col2:
         if st.button("✅ Mark All as Read", use_container_width=True):
-            st.success("All notifications marked as read!")
+            st.session_state["notifs_read"] = True
+            st.rerun()

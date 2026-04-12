@@ -1,22 +1,24 @@
 import tensorflow as tf
 import os
+import json
 
 # --- 1. SETUP & PATH VERIFICATION ---
 
-base_dir = 'dataset'
+# Try 'Dataset' (capital D) first, then fall back to 'dataset'
+base_dir = 'Dataset' if os.path.exists('Dataset') else 'dataset'
 
 print(f"🔍 Looking for image folders in: {os.path.abspath(base_dir)}")
 
 if not os.path.exists(base_dir):
-    print("❌ ERROR: 'dataset' folder not found!")
+    print("❌ ERROR: Neither 'Dataset' nor 'dataset' folder found!")
     exit()
 
-# Get class folders
+# Get class folders — sorted alphabetically to match Keras flow_from_directory ordering
 classes = os.listdir(base_dir)
-classes = [c for c in classes if os.path.isdir(os.path.join(base_dir, c))]
+classes = sorted([c for c in classes if os.path.isdir(os.path.join(base_dir, c))])
 
 if len(classes) == 0:
-    print("❌ ERROR: No folders found inside 'dataset'.")
+    print("❌ ERROR: No folders found inside the dataset directory.")
     exit()
 
 print(f"✅ Found {len(classes)} classes: {classes}")
@@ -101,3 +103,10 @@ print(f"📉 Final Loss: {loss:.4f}")
 
 model.save('disease_model.h5')
 print("\n💾 Model saved as 'disease_model.h5'")
+
+# --- 7. SAVE CLASS MAPPING ---
+# Save the sorted class list so plantation.py can load it instead of
+# relying on a hardcoded list that may diverge from the training order.
+with open('disease_classes.json', 'w') as f:
+    json.dump(classes, f, indent=2)
+print(f"💾 Class mapping saved as 'disease_classes.json' ({len(classes)} classes)")

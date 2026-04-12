@@ -23,21 +23,15 @@ from components import (
 )
 
 from weather_service import (
-    WeatherService,
     FarmingAdvisor,
     get_city_coordinates,
+    get_weather_service,
 )
 
 try:
     from config import DEFAULT_CITY
 except ImportError:
     DEFAULT_CITY = "Udaipur"
-
-
-@st.cache_resource
-def get_weather_service():
-    """Creates and returns a cached WeatherService instance."""
-    return WeatherService()
 
 
 def page_dashboard():

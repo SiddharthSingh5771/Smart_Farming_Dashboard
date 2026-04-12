@@ -3,6 +3,7 @@
 
 import streamlit as st
 import plotly.graph_objects as go
+from datetime import datetime, timedelta
 
 from components import (
     COLOR_SCHEME,
@@ -47,10 +48,10 @@ def page_livestock():
         f'<div class="sub"></div>'
         f'</div>'
 
-        # Card 3 — Births (Oct)
+        # Card 3 — Births (current month)
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
-        f'<div class="card-title">Births (Oct)</div>'
+        f'<div class="card-title">Births ({datetime.now().strftime("%b")})</div>'
         f'<div class="kpi">32</div>'
         f'<div style="margin-top:10px;">'
         f'<span class="badge b-green">&#9650; +10% vs last month</span></div>'
@@ -111,6 +112,13 @@ def page_livestock():
     # -------------------------------------------------------------------------
     ch1, ch2 = st.columns([1.5, 1], gap="medium")
 
+    # Pre-compute months BEFORE the with blocks
+    today  = datetime.now()
+    months = [
+        (today - timedelta(days=30 * i)).strftime("%b")
+        for i in range(5, -1, -1)
+    ]
+
     with ch1:
         # Compact standalone title card
         st.markdown(
@@ -121,7 +129,6 @@ def page_livestock():
             unsafe_allow_html=True,
         )
 
-        months = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"]
         fig = go.Figure()
         fig.add_trace(go.Scatter(
             name="Cattle", x=months, y=[4, 5, 3, 6, 5, 7],
@@ -167,11 +174,11 @@ def page_livestock():
     section_title("Vaccination Schedule", "&#128137;")
 
     vaccinations = [
-        ("Cattle &#8211; FMD Vaccine",     "245", "Oct 14", "Scheduled",   "gray"),
-        ("Sheep &#8211; Clostridial Shot", "320", "Oct 11", "In Progress", "amber"),
-        ("Poultry &#8211; Newcastle Vax",  "65",  "Oct 09", "Completed",   "green"),
-        ("Cattle &#8211; Brucellosis",     "120", "Oct 20", "Scheduled",   "gray"),
-        ("Swine &#8211; Parvovirus",       "20",  "Oct 25", "Scheduled",   "gray"),
+        ("Cattle &#8211; FMD Vaccine",     "245", (today + timedelta(days=2)).strftime("%b %d"),  "Scheduled",   "gray"),
+        ("Sheep &#8211; Clostridial Shot", "320", (today - timedelta(days=1)).strftime("%b %d"),  "In Progress", "amber"),
+        ("Poultry &#8211; Newcastle Vax",  "65",  (today - timedelta(days=3)).strftime("%b %d"),  "Completed",   "green"),
+        ("Cattle &#8211; Brucellosis",     "120", (today + timedelta(days=8)).strftime("%b %d"),  "Scheduled",   "gray"),
+        ("Swine &#8211; Parvovirus",       "20",  (today + timedelta(days=13)).strftime("%b %d"), "Scheduled",   "gray"),
     ]
 
     # Build header row
@@ -218,6 +225,9 @@ def page_livestock():
     # -------------------------------------------------------------------------
     section_title("Log Health Incident", "&#128203;")
 
+    if "health_log" not in st.session_state:
+        st.session_state["health_log"] = []
+
     with st.form("health_log_form", clear_on_submit=True):
         fc1, fc2 = st.columns(2, gap="medium")
         with fc1:
@@ -239,11 +249,53 @@ def page_livestock():
 
         if st.form_submit_button("Log Incident"):
             if symptoms:
+                st.session_state["health_log"].append({
+                    "animal"   : animal_type,
+                    "count"    : count_affected,
+                    "severity" : severity,
+                    "date"     : str(incident_date),
+                    "symptoms" : symptoms,
+                    "treatment": treatment,
+                })
                 st.success(
                     f"Health incident logged: **{animal_type}** ({count_affected} affected) "
                     f"— {severity} on {incident_date}"
                 )
             else:
                 st.warning("Please enter symptoms or a diagnosis.")
+
+    # Show incidents logged this session
+    if st.session_state["health_log"]:
+        spacer(12)
+        section_title("Incidents Logged This Session", "&#128203;")
+
+        log_rows = ""
+        for entry in reversed(st.session_state["health_log"]):
+            sev_color = {
+                "Critical": "red",
+                "Moderate": "amber",
+                "Minor"   : "green",
+            }.get(entry["severity"], "gray")
+
+            log_rows += (
+                f'<div style="display:flex;align-items:center;'
+                f'padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="flex:2;font-weight:600;'
+                f'color:{COLOR_SCHEME["title"]};font-size:0.9rem;">'
+                f'{entry["animal"]} ({entry["count"]})</div>'
+                f'<div style="flex:2;color:{COLOR_SCHEME["muted"]};'
+                f'font-size:0.85rem;">{entry["symptoms"]}</div>'
+                f'<div style="flex:1;text-align:center;'
+                f'color:{COLOR_SCHEME["muted"]};font-size:0.82rem;">{entry["date"]}</div>'
+                f'<div style="flex:1;text-align:right;">'
+                f'<span class="badge b-{sev_color}">{entry["severity"]}</span>'
+                f'</div>'
+                f'</div>'
+            )
+
+        st.markdown(
+            f'<div class="card">{log_rows}</div>',
+            unsafe_allow_html=True,
+        )
 
     spacer(24)

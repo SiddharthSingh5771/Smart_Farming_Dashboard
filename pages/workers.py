@@ -3,6 +3,7 @@
 
 import streamlit as st
 import plotly.graph_objects as go
+from datetime import datetime, timedelta
 
 from components import (
     COLOR_SCHEME,
@@ -203,6 +204,16 @@ def page_workers():
 
         if st.form_submit_button("Assign Task"):
             if task_title:
+                if "assigned_tasks" not in st.session_state:
+                    st.session_state["assigned_tasks"] = []
+                st.session_state["assigned_tasks"].append({
+                    "task": task_title,
+                    "assignee": assignee,
+                    "priority": priority,
+                    "due": str(due_date),
+                    "description": description,
+                    "status": "Pending",
+                })
                 st.success(
                     f"Task **{task_title}** assigned to **{assignee}** "
                     f"({priority} priority, due {due_date})"
@@ -217,12 +228,13 @@ def page_workers():
     # -------------------------------------------------------------------------
     section_title("Active Tasks", "&#128204;")
 
+    today = datetime.now()
     tasks_data = [
-        ("Irrigate Field C",               "Ahmed Hassan",     "High",   "Oct 12", "In Progress", "amber"),
-        ("Harvest Wheat &#8211; Field B",  "Maria Garcia",     "High",   "Oct 14", "Pending",     "gray"),
-        ("Service Irrigation Pump",        "John Smith",       "Medium", "Oct 15", "Pending",     "gray"),
-        ("Livestock Health Check",         "Carlos Rodriguez", "High",   "Oct 11", "In Progress", "amber"),
-        ("Soil pH Report &#8211; Field E", "Lisa Chen",        "Low",    "Oct 18", "Pending",     "gray"),
+        ("Irrigate Field C",               "Ahmed Hassan",     "High",   (today + timedelta(days=1)).strftime("%b %d"),  "In Progress", "amber"),
+        ("Harvest Wheat &#8211; Field B",  "Maria Garcia",     "High",   (today + timedelta(days=3)).strftime("%b %d"),  "Pending",     "gray"),
+        ("Service Irrigation Pump",        "John Smith",       "Medium", (today + timedelta(days=4)).strftime("%b %d"),  "Pending",     "gray"),
+        ("Livestock Health Check",         "Carlos Rodriguez", "High",   today.strftime("%b %d"),                        "In Progress", "amber"),
+        ("Soil pH Report &#8211; Field E", "Lisa Chen",        "Low",    (today + timedelta(days=7)).strftime("%b %d"),  "Pending",     "gray"),
     ]
     priority_colors = {"High": "red", "Medium": "amber", "Low": "blue"}
 
@@ -267,5 +279,31 @@ def page_workers():
         f'<div class="card">{t_header}{t_rows}</div>',
         unsafe_allow_html=True,
     )
+
+    # Show tasks assigned this session
+    if st.session_state.get("assigned_tasks"):
+        spacer(12)
+        section_title("Newly Assigned Tasks", "&#128204;")
+        new_rows = ""
+        for entry in reversed(st.session_state["assigned_tasks"]):
+            p_color = priority_colors.get(entry["priority"], "gray")
+            new_rows += (
+                f'<div style="display:flex;align-items:center;'
+                f'padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="flex:2.5;font-weight:600;color:{COLOR_SCHEME["title"]};'
+                f'font-size:0.9rem;">{entry["task"]}</div>'
+                f'<div style="flex:1.5;color:{COLOR_SCHEME["muted"]};font-size:0.85rem;">{entry["assignee"]}</div>'
+                f'<div style="flex:1;text-align:center;">'
+                f'<span class="badge b-{p_color}">{entry["priority"]}</span></div>'
+                f'<div style="flex:1;text-align:center;color:{COLOR_SCHEME["muted"]};'
+                f'font-size:0.85rem;">{entry["due"]}</div>'
+                f'<div style="flex:1;text-align:right;">'
+                f'<span class="badge b-gray">Pending</span></div>'
+                f'</div>'
+            )
+        st.markdown(
+            f'<div class="card">{new_rows}</div>',
+            unsafe_allow_html=True,
+        )
 
     spacer(24)

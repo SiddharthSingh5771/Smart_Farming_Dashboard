@@ -8,6 +8,7 @@ from components import (
     COLOR_SCHEME,
     spacer,
     page_title,
+    section_title,
 )
 
 try:
@@ -102,11 +103,14 @@ def _stat_pill(label: str, value: str) -> str:
     )
 
 
-def _section_title(text: str) -> None:
-    """Renders a styled section title."""
-    st.markdown(
-        f'<div class="section-title">{text}</div>',
-        unsafe_allow_html=True,
+def _table_row(label: str, value: str, first: bool = False) -> str:
+    """Returns HTML for a dataset table row."""
+    border = "" if first else f"border-top:1px solid {COLOR_SCHEME['border']};"
+    return (
+        f'<tr>'
+        f'<td style="color:{COLOR_SCHEME["muted"]};padding:6px 0;{border}">{label}</td>'
+        f'<td style="color:{COLOR_SCHEME["title"]};text-align:right;{border}">{value}</td>'
+        f'</tr>'
     )
 
 
@@ -156,7 +160,7 @@ def page_about():
     # -------------------------------------------------------------------------
     # SECTION: ML MODEL PERFORMANCE
     # -------------------------------------------------------------------------
-    _section_title("&#129504; AI Model Performance")
+    section_title("AI Model Performance", "&#129504;")
 
     col_crop, col_disease = st.columns(2, gap="large")
 
@@ -222,7 +226,7 @@ def page_about():
     # -------------------------------------------------------------------------
     # SECTION: TECH STACK
     # -------------------------------------------------------------------------
-    _section_title("&#9881;&#65039; Technology Stack")
+    section_title("Technology Stack", "&#9881;&#65039;")
 
     t1, t2, t3 = st.columns(3, gap="large")
 
@@ -261,19 +265,9 @@ def page_about():
     # -------------------------------------------------------------------------
     # SECTION: DATASET OVERVIEW
     # -------------------------------------------------------------------------
-    _section_title("&#128230; Datasets Used")
+    section_title("Datasets Used", "&#128230;")
 
     d1, d2 = st.columns(2, gap="large")
-
-    # Reusable table row builder
-    def _table_row(label: str, value: str, first: bool = False) -> str:
-        border = "" if first else f"border-top:1px solid {COLOR_SCHEME['border']};"
-        return (
-            f'<tr>'
-            f'<td style="color:{COLOR_SCHEME["muted"]};padding:6px 0;{border}">{label}</td>'
-            f'<td style="color:{COLOR_SCHEME["title"]};text-align:right;{border}">{value}</td>'
-            f'</tr>'
-        )
 
     with d1:
         st.markdown(
@@ -312,7 +306,7 @@ def page_about():
     # -------------------------------------------------------------------------
     # SECTION: SYSTEM ARCHITECTURE
     # -------------------------------------------------------------------------
-    _section_title("&#127959;&#65039; System Architecture")
+    section_title("System Architecture", "&#127959;&#65039;")
 
     arch_nodes = [
         ("&#127760;", "Data Sources",     "Weather API · Farm Sensors", "59,130,246"),

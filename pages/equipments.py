@@ -3,6 +3,7 @@
 
 import streamlit as st
 import plotly.graph_objects as go
+from datetime import datetime, timedelta
 
 from components import (
     COLOR_SCHEME,
@@ -41,6 +42,18 @@ def page_equipments():
     # -------------------------------------------------------------------------
     section_title("Equipment Status", "&#128664;")
 
+    # equipment_display: plain text names used in selectbox widgets (no HTML entities)
+    # equipment: HTML-safe names used only in the rendered HTML table
+    equipment_display = [
+        "Tractor – John Deere 6M",
+        "Harvester – Case IH 8250",
+        "Irrigation Pump #1",
+        "Irrigation Pump #2",
+        "Sprayer – Hardi Commander",
+        "Tractor – Kubota M7",
+        "Seeder – Amazone D9",
+        "Loader – JCB 3CX",
+    ]
     equipment = [
         ("Tractor &#8211; John Deere 6M",   "Field Work",        "Operational", "green", "87%", "1,240 hrs"),
         ("Harvester &#8211; Case IH 8250",  "Harvesting",        "Operational", "green", "61%", "890 hrs"),
@@ -146,12 +159,13 @@ def page_equipments():
     # -------------------------------------------------------------------------
     section_title("Maintenance Schedule", "&#128295;")
 
+    today = datetime.now()
     maintenance = [
-        ("Tractor &#8211; Kubota M7",      "Full Service",       "Overdue",     "Oct 08", "red",   "Miguel Torres"),
-        ("Irrigation Pump #1",             "Seal Replacement",   "In Progress", "Oct 11", "amber", "John Smith"),
-        ("Loader &#8211; JCB 3CX",         "Hydraulic Check",    "Scheduled",   "Oct 15", "gray",  "Ahmed Hassan"),
-        ("Harvester &#8211; Case IH 8250", "Pre-Season Service", "Scheduled",   "Oct 20", "gray",  "Maria Garcia"),
-        ("Sprayer &#8211; Hardi Commander","Nozzle Calibration", "Scheduled",   "Oct 22", "gray",  "Lisa Chen"),
+        ("Tractor &#8211; Kubota M7",      "Full Service",       "Overdue",     (today - timedelta(days=4)).strftime("%b %d"),  "red",   "Miguel Torres"),
+        ("Irrigation Pump #1",             "Seal Replacement",   "In Progress", (today - timedelta(days=1)).strftime("%b %d"),  "amber", "John Smith"),
+        ("Loader &#8211; JCB 3CX",         "Hydraulic Check",    "Scheduled",   (today + timedelta(days=3)).strftime("%b %d"),  "gray",  "Ahmed Hassan"),
+        ("Harvester &#8211; Case IH 8250", "Pre-Season Service", "Scheduled",   (today + timedelta(days=8)).strftime("%b %d"),  "gray",  "Maria Garcia"),
+        ("Sprayer &#8211; Hardi Commander","Nozzle Calibration", "Scheduled",   (today + timedelta(days=10)).strftime("%b %d"), "gray",  "Lisa Chen"),
     ]
 
     # Build header row
@@ -204,7 +218,7 @@ def page_equipments():
     with st.form("maintenance_form", clear_on_submit=True):
         fc1, fc2 = st.columns(2, gap="medium")
         with fc1:
-            eq_name    = st.selectbox("Equipment", [e[0] for e in equipment])
+            eq_name    = st.selectbox("Equipment", equipment_display)
             maint_type = st.selectbox(
                 "Maintenance Type",
                 ["Routine Service", "Repair", "Inspection", "Replacement", "Calibration"],
@@ -222,11 +236,45 @@ def page_equipments():
 
         if st.form_submit_button("Log Maintenance"):
             if technician:
+                if "maintenance_log" not in st.session_state:
+                    st.session_state["maintenance_log"] = []
+                st.session_state["maintenance_log"].append({
+                    "equipment": eq_name,
+                    "type": maint_type,
+                    "technician": technician,
+                    "date": str(maint_date),
+                    "cost": cost,
+                    "notes": notes,
+                })
                 st.success(
-                    f"Maintenance logged for **{eq_name}** &#8211; "
+                    f"Maintenance logged for **{eq_name}** — "
                     f"{maint_type} on {maint_date} (${cost:.2f})"
                 )
             else:
                 st.warning("Please enter a technician name.")
+
+    # Show maintenance entries logged this session
+    if st.session_state.get("maintenance_log"):
+        spacer(12)
+        section_title("Maintenance Logged This Session", "&#128203;")
+        log_rows = ""
+        for entry in reversed(st.session_state["maintenance_log"]):
+            log_rows += (
+                f'<div style="display:flex;align-items:center;'
+                f'padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="flex:2.5;font-weight:600;color:{COLOR_SCHEME["title"]};'
+                f'font-size:0.9rem;">{entry["equipment"]}</div>'
+                f'<div style="flex:2;color:{COLOR_SCHEME["text"]};font-size:0.85rem;">{entry["type"]}</div>'
+                f'<div style="flex:1.5;color:{COLOR_SCHEME["muted"]};font-size:0.85rem;">{entry["technician"]}</div>'
+                f'<div style="flex:1;text-align:center;color:{COLOR_SCHEME["muted"]};'
+                f'font-size:0.85rem;">{entry["date"]}</div>'
+                f'<div style="flex:1;text-align:right;color:{COLOR_SCHEME["green"]};'
+                f'font-weight:600;">${entry["cost"]:.2f}</div>'
+                f'</div>'
+            )
+        st.markdown(
+            f'<div class="card">{log_rows}</div>',
+            unsafe_allow_html=True,
+        )
 
     spacer(24)

@@ -39,8 +39,8 @@ from pages import (
 # WEATHER SERVICE AND CONFIGURATION
 # =============================================================================
 from weather_service import (
-    WeatherService,
-    INDIAN_CITIES
+    INDIAN_CITIES,
+    get_weather_service,
 )
 
 try:
@@ -296,16 +296,6 @@ st.markdown(
 
 
 # =============================================================================
-# CACHED RESOURCES
-# =============================================================================
-
-@st.cache_resource
-def get_weather_service():
-    """Creates and returns a cached WeatherService instance."""
-    return WeatherService()
-
-
-# =============================================================================
 # TOP HEADER COMPONENT
 # =============================================================================
 
@@ -327,20 +317,32 @@ def top_header():
         st.date_input("To Date", value=None, format="DD/MM/YYYY", label_visibility="collapsed")
 
     with c4:
+        from datetime import datetime as _dt
+        _city    = st.session_state.get("farm_city", DEFAULT_CITY)
+        _crop    = st.session_state.get("crop_result", "N/A")
+        _h_count = len(st.session_state.get("health_log", []))
+        _t_count = len(st.session_state.get("assigned_tasks", []))
+        _m_count = len(st.session_state.get("maintenance_log", []))
         _summary = (
             "Module,Metric,Value\n"
+            f"General,Report Generated,{_dt.now().strftime('%Y-%m-%d %H:%M')}\n"
+            f"General,Farm Location,{_city}\n"
             "Farm Overview,Field Health,92% Optimal\n"
             "Finance,Net Profit Margin,43.2%\n"
             "Finance,Revenue YTD,$145250\n"
             "Plantation,Cultivated Area,450 Hectares\n"
+            f"Plantation,Last AI Crop Recommendation,{_crop}\n"
             "Livestock,Total Animals,650\n"
+            f"Livestock,Health Incidents Logged (session),{_h_count}\n"
             "Workers,Active Workers,45\n"
-            "Equipment,Operational Units,95\n"
+            f"Workers,Tasks Assigned (session),{_t_count}\n"
+            "Equipment,Operational Units,13 of 18\n"
+            f"Equipment,Maintenance Logs (session),{_m_count}\n"
         )
         st.download_button(
             "Download Report \U0001f4e5",
             data=_summary,
-            file_name="smart_farming_summary.csv",
+            file_name=f"smart_farming_{_dt.now().strftime('%Y%m%d')}.csv",
             mime="text/csv",
             use_container_width=True
         )
@@ -366,20 +368,28 @@ def top_header():
 # SIDEBAR NAVIGATION
 # =============================================================================
 
+@st.cache_data
+def _get_logo_b64():
+    """Read and base64-encode the logo once; cached for the lifetime of the process."""
+    try:
+        import base64
+        with open("logo.png", "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    except FileNotFoundError:
+        return None
+
+
 with st.sidebar:
     # Logo
-    try:
+    _logo = _get_logo_b64()
+    if _logo:
         st.markdown(
-            """
-            <div style="text-align:center; margin-top:-45px; margin-bottom:-12px;">
-                <img src="data:image/png;base64,{}" style="width:100%; max-width:260px;">
-            </div>
-            """.format(
-                __import__("base64").b64encode(open("logo.png", "rb").read()).decode()
-            ),
-            unsafe_allow_html=True
+            f'<div style="text-align:center; margin-top:-45px; margin-bottom:-12px;">'
+            f'<img src="data:image/png;base64,{_logo}" style="width:100%; max-width:260px;">'
+            f'</div>',
+            unsafe_allow_html=True,
         )
-    except FileNotFoundError:
+    else:
         st.markdown(
             f"""
             <div style="text-align:center; padding:20px 0; margin-bottom:10px;">

@@ -4,7 +4,6 @@
 # ---- Web Framework ----
 streamlit==1.32.0
 streamlit-option-menu==0.3.12
-streamlit-folium==0.18.0
 
 # ---- Data Processing ----
 pandas==2.2.1
@@ -22,10 +21,6 @@ Pillow==10.2.0
 
 # ---- Visualization ----
 plotly==5.20.0
-
-# ---- Maps & Geolocation ----
-folium==0.16.0
-geopy==2.4.1
 
 # ---- Weather API ----
 requests==2.31.0

@@ -26,8 +26,13 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "")
 # DEFAULT FARM LOCATION
 # ===========================================
 DEFAULT_CITY = os.getenv("DEFAULT_CITY", "Udaipur")
-DEFAULT_LATITUDE = float(os.getenv("DEFAULT_LATITUDE", "24.5854"))
-DEFAULT_LONGITUDE = float(os.getenv("DEFAULT_LONGITUDE", "73.7125"))
+try:
+    DEFAULT_LATITUDE = float(os.getenv("DEFAULT_LATITUDE", "24.5854"))
+    DEFAULT_LONGITUDE = float(os.getenv("DEFAULT_LONGITUDE", "73.7125"))
+except ValueError:
+    logging.warning("Invalid DEFAULT_LATITUDE or DEFAULT_LONGITUDE in .env — using Udaipur defaults.")
+    DEFAULT_LATITUDE = 24.5854
+    DEFAULT_LONGITUDE = 73.7125
 
 # ===========================================
 # APP SETTINGS

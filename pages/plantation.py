@@ -1,8 +1,10 @@
 # pages/plantation.py
 # Plantation Page - Overview, Crop Recommendation, and Disease Detection
 
+import json
 import streamlit as st
 import numpy as np
+from pathlib import Path
 from PIL import Image
 import joblib
 from tensorflow.keras.models import load_model
@@ -20,24 +22,31 @@ from components import (
     section_title,
 )
 
+_ROOT = Path(__file__).parent.parent
 
-# Disease classification labels
-DISEASE_CLASSES = [
-    'Apple___Apple_scab', 'Apple___Black_rot', 'Apple___Cedar_apple_rust', 'Apple___healthy',
-    'Blueberry___healthy', 'Cherry_(including_sour)___Powdery_mildew', 'Cherry_(including_sour)___healthy',
-    'Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot', 'Corn_(maize)___Common_rust_',
-    'Corn_(maize)___Northern_Leaf_Blight', 'Corn_(maize)___healthy',
-    'Grape___Black_rot', 'Grape___Esca_(Black_Measles)', 'Grape___Leaf_blight_(Isariopsis_Leaf_Spot)',
-    'Grape___healthy',
-    'Orange___Haunglongbing_(Citrus_greening)', 'Peach___Bacterial_spot', 'Peach___healthy',
-    'Pepper,_bell___Bacterial_spot', 'Pepper,_bell___healthy',
-    'Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy',
-    'Raspberry___healthy', 'Soybean___healthy', 'Squash___Powdery_mildew',
-    'Strawberry___Leaf_scorch', 'Strawberry___healthy',
-    'Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___Late_blight', 'Tomato___Leaf_Mold',
-    'Tomato___Septoria_leaf_spot', 'Tomato___Spider_mites Two-spotted_spider_mite', 'Tomato___Target_Spot',
-    'Tomato___Tomato_Yellow_Leaf_Curl_Virus', 'Tomato___Tomato_mosaic_virus', 'Tomato___healthy',
-]
+# Load disease class labels from the JSON saved during training.
+# Falls back to the hardcoded list if the file doesn't exist yet.
+_CLASSES_FILE = _ROOT / "disease_classes.json"
+if _CLASSES_FILE.exists():
+    with open(_CLASSES_FILE) as _f:
+        DISEASE_CLASSES = json.load(_f)
+else:
+    DISEASE_CLASSES = [
+        'Apple___Apple_scab', 'Apple___Black_rot', 'Apple___Cedar_apple_rust', 'Apple___healthy',
+        'Blueberry___healthy', 'Cherry_(including_sour)___Powdery_mildew', 'Cherry_(including_sour)___healthy',
+        'Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot', 'Corn_(maize)___Common_rust_',
+        'Corn_(maize)___Northern_Leaf_Blight', 'Corn_(maize)___healthy',
+        'Grape___Black_rot', 'Grape___Esca_(Black_Measles)', 'Grape___Leaf_blight_(Isariopsis_Leaf_Spot)',
+        'Grape___healthy',
+        'Orange___Haunglongbing_(Citrus_greening)', 'Peach___Bacterial_spot', 'Peach___healthy',
+        'Pepper,_bell___Bacterial_spot', 'Pepper,_bell___healthy',
+        'Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy',
+        'Raspberry___healthy', 'Soybean___healthy', 'Squash___Powdery_mildew',
+        'Strawberry___Leaf_scorch', 'Strawberry___healthy',
+        'Tomato___Bacterial_spot', 'Tomato___Early_blight', 'Tomato___Late_blight', 'Tomato___Leaf_Mold',
+        'Tomato___Septoria_leaf_spot', 'Tomato___Spider_mites Two-spotted_spider_mite', 'Tomato___Target_Spot',
+        'Tomato___Tomato_Yellow_Leaf_Curl_Virus', 'Tomato___Tomato_mosaic_virus', 'Tomato___healthy',
+    ]
 
 DISEASE_TREATMENTS = {
     "Apple_scab"           : "Apply fungicides like captan or mancozeb. Remove fallen leaves.",
@@ -63,9 +72,17 @@ DISEASE_TREATMENTS = {
 }
 
 
-def _get_treatment(disease_class):
+def _get_treatment(disease_class: str) -> str:
+    """Return treatment advice for the given disease class string.
+
+    Matches on the disease part (after '___') only, so 'Apple___Black_rot'
+    and 'Grape___Black_rot' don't accidentally share apple-specific advice.
+    """
+    # disease_class format: "Crop___Disease_name" or "Crop___healthy"
+    parts = disease_class.split("___", 1)
+    disease_part = parts[1] if len(parts) == 2 else disease_class
     for key, advice in DISEASE_TREATMENTS.items():
-        if key.lower() in disease_class.lower():
+        if key.lower() in disease_part.lower():
             return advice
     return "Consult an agronomist for a detailed treatment plan."
 
@@ -73,7 +90,7 @@ def _get_treatment(disease_class):
 @st.cache_resource
 def _load_crop_model():
     try:
-        return joblib.load('crop_app_model.pkl')
+        return joblib.load(str(_ROOT / 'crop_app_model.pkl'))
     except FileNotFoundError:
         return None
 
@@ -81,7 +98,7 @@ def _load_crop_model():
 @st.cache_resource
 def _load_disease_model():
     try:
-        return load_model('disease_model.h5')
+        return load_model(str(_ROOT / 'disease_model.h5'))
     except FileNotFoundError:
         return None
 
@@ -306,6 +323,14 @@ def page_plantation():
                 inputs    = st.session_state.get("crop_inputs", ())
 
                 # Primary result — single complete card
+                top3      = st.session_state.get("crop_top3", [])
+                top_prob  = top3[0][1] if top3 else 0
+                if top_prob >= 0.70:
+                    yield_badge = '<span class="badge b-green">High Yield Expected</span>'
+                elif top_prob >= 0.50:
+                    yield_badge = '<span class="badge b-amber">Moderate Yield Expected</span>'
+                else:
+                    yield_badge = '<span class="badge b-gray">Low Confidence — Verify Inputs</span>'
                 st.markdown(
                     f'<div class="card" style="text-align:center;padding:28px 20px;">'
                     f'<div style="font-size:3rem;margin-bottom:10px;">&#127806;</div>'
@@ -313,7 +338,7 @@ def page_plantation():
                     f'margin-bottom:6px;">Recommended Crop</div>'
                     f'<div style="font-size:2.4rem;font-weight:800;'
                     f'color:{COLOR_SCHEME["title"]};margin-bottom:14px;">{crop_name}</div>'
-                    f'<span class="badge b-green">High Yield Expected</span>'
+                    f'{yield_badge}'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
@@ -432,8 +457,14 @@ def page_plantation():
                     with st.spinner("Analyzing leaf image..."):
                         img       = image.resize((224, 224))
                         img_array = np.array(img)
-                        if img_array.shape[-1] == 4:
+                        # Handle RGBA (4-channel) → RGB
+                        if img_array.ndim == 3 and img_array.shape[-1] == 4:
                             img_array = img_array[..., :3]
+                        # Handle grayscale (2-D or single-channel) → RGB
+                        elif img_array.ndim == 2:
+                            img_array = np.stack([img_array] * 3, axis=-1)
+                        elif img_array.ndim == 3 and img_array.shape[-1] == 1:
+                            img_array = np.concatenate([img_array] * 3, axis=-1)
                         img_array = np.expand_dims(img_array / 255.0, axis=0)
 
                         predictions = disease_model.predict(img_array)

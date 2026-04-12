@@ -238,12 +238,12 @@ def weather_metrics_row(weather_data):
     """Render a row of weather metric cards."""
     w1, w2, w3, w4, w5, w6 = st.columns(6, gap="small")
     weather_metrics = [
-        (w1, "&#128167;", f"{weather_data['humidity']}%",       "Humidity"),
-        (w2, "&#128168;", f"{weather_data['wind_speed']} km/h", "Wind"),
-        (w3, "&#128065;", f"{weather_data['visibility']} km",   "Visibility"),
-        (w4, "&#127777;", f"{weather_data['pressure']} hPa",    "Pressure"),
-        (w5, "&#127749;", weather_data["sunrise"],               "Sunrise"),
-        (w6, "&#127751;", weather_data["sunset"],                "Sunset"),
+        (w1, "💧", f"{weather_data['humidity']}%",       "Humidity"),
+        (w2, "💨", f"{weather_data['wind_speed']} km/h", "Wind"),
+        (w3, "👁️", f"{weather_data['visibility']} km",   "Visibility"),
+        (w4, "🌡️", f"{weather_data['pressure']} hPa",    "Pressure"),
+        (w5, "🌅", weather_data["sunrise"],               "Sunrise"),
+        (w6, "🌇", weather_data["sunset"],                "Sunset"),
     ]
     for col, icon, value, label in weather_metrics:
         with col:
@@ -392,7 +392,8 @@ def field_health_map():
 
     x_labels = [f"Sec {i}" for i in range(1, 13)]
     y_labels = [f"Row {i}" for i in range(1, 9)]
-    z_data   = np.random.rand(8, 12)
+    rng      = np.random.default_rng(seed=42)
+    z_data   = rng.random((8, 12))
 
     fig = go.Figure(data=go.Heatmap(
         z=z_data, x=x_labels, y=y_labels,
@@ -619,11 +620,6 @@ def card_start(title="", icon=""):
         f'{title_html}</div>',
         unsafe_allow_html=True,
     )
-
-
-def card_end():
-    """No-op — kept for backward compatibility."""
-    pass
 
 
 # =============================================================================

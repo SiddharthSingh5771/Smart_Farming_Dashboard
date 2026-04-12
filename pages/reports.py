@@ -29,43 +29,43 @@ def page_reports():
         f'<div style="display:flex;flex-direction:row;gap:16px;'
         f'margin-bottom:20px;align-items:stretch;">'
 
-        # Card 1 — Total Reports
+        # Card 1 — Crop Scans Run
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
-        f'<div class="card-title">Total Reports</div>'
-        f'<div class="kpi">1,250</div>'
+        f'<div class="card-title">Crop Scans Run</div>'
+        f'<div class="kpi">123</div>'
         f'<div style="margin-top:10px;">'
-        f'<span class="badge b-green">&#9650; +15%</span></div>'
+        f'<span class="badge b-green">&#9650; +18% this month</span></div>'
         f'<div class="sub"></div>'
         f'</div>'
 
-        # Card 2 — Avg Size
+        # Card 2 — Yield Reports
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
-        f'<div class="card-title">Avg Size</div>'
-        f'<div class="kpi">2.4 MB</div>'
+        f'<div class="card-title">Yield Reports</div>'
+        f'<div class="kpi">45</div>'
         f'<div style="margin-top:10px;">'
-        f'<span class="badge b-gray">Optimized</span></div>'
+        f'<span class="badge b-blue">4 seasons covered</span></div>'
         f'<div class="sub"></div>'
         f'</div>'
 
-        # Card 3 — Active Users
+        # Card 3 — Disease Detections
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
-        f'<div class="card-title">Active Users</div>'
-        f'<div class="kpi">18</div>'
+        f'<div class="card-title">Disease Detections</div>'
+        f'<div class="kpi">38</div>'
         f'<div style="margin-top:10px;">'
-        f'<span class="badge b-green">&#9650; +3</span></div>'
+        f'<span class="badge b-amber">&#9650; +5 this week</span></div>'
         f'<div class="sub"></div>'
         f'</div>'
 
-        # Card 4 — Server Load
+        # Card 4 — Financial Reports
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
-        f'<div class="card-title">Server Load</div>'
-        f'<div class="kpi">24%</div>'
+        f'<div class="card-title">Financial Reports</div>'
+        f'<div class="kpi">32</div>'
         f'<div style="margin-top:10px;">'
-        f'<span class="badge b-green">Healthy</span></div>'
+        f'<span class="badge b-green">YTD complete</span></div>'
         f'<div class="sub"></div>'
         f'</div>'
 
