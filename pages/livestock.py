@@ -73,13 +73,13 @@ def page_livestock():
     )
 
     # -------------------------------------------------------------------------
-    # HERD SUMMARY — All four in one HTML block for identical size & same row
+    # HERD SUMMARY — Indian livestock
     # -------------------------------------------------------------------------
     herds = [
-        ("&#128004;", "Cattle",  "245"),
-        ("&#128017;", "Sheep",   "320"),
-        ("&#128020;", "Poultry", "65"),
-        ("&#128022;", "Swine",   "20"),
+    ("&#128004;", "Cattle (Gir / Sahiwal)",    "245"),  
+    ("🐃", "Buffalo (Murrah)",            "180"),  
+    ("&#128016;", "Goat (Sirohi / Beetal)",     "160"),  
+    ("&#128020;", "Poultry (Desi / Kadaknath)", "65"),   
     ]
 
     herd_cards = ""
@@ -137,13 +137,13 @@ def page_livestock():
             fillcolor="rgba(34,197,94,0.1)",
         ))
         fig.add_trace(go.Scatter(
-            name="Sheep", x=months, y=[2, 3, 4, 2, 5, 5],
+            name="Buffalo", x=months, y=[2, 3, 4, 2, 5, 5],
             mode="lines+markers", fill="tozeroy",
             line=dict(color=COLOR_SCHEME["blue"], width=2),
             fillcolor="rgba(59,130,246,0.1)",
         ))
         fig.add_trace(go.Scatter(
-            name="Poultry", x=months, y=[1, 2, 1, 1, 2, 3],
+            name="Goat", x=months, y=[1, 2, 1, 1, 2, 3],
             mode="lines+markers",
             line=dict(color=COLOR_SCHEME["amber"], width=2),
         ))
@@ -160,11 +160,11 @@ def page_livestock():
             unsafe_allow_html=True,
         )
         spacer(8)
-        progress_bar("Hay Bales",           72, "green")
-        progress_bar("Grain (Wheat)",       48, "amber")
-        progress_bar("Grain (Maize)",       31, "amber")
-        progress_bar("Mineral Supplements", 85, "green")
-        progress_bar("Veterinary Supplies", 60, "blue")
+        progress_bar("Bhusa (Dry Fodder)",      72, "green")
+        progress_bar("Green Fodder (Berseem)",  48, "amber")
+        progress_bar("Cattle Feed (Dana)",      31, "amber")
+        progress_bar("Mineral Mixture",         85, "green")
+        progress_bar("Veterinary Medicines",    60, "blue")
 
     spacer(20)
 
@@ -174,11 +174,11 @@ def page_livestock():
     section_title("Vaccination Schedule", "&#128137;")
 
     vaccinations = [
-        ("Cattle &#8211; FMD Vaccine",     "245", (today + timedelta(days=2)).strftime("%b %d"),  "Scheduled",   "gray"),
-        ("Sheep &#8211; Clostridial Shot", "320", (today - timedelta(days=1)).strftime("%b %d"),  "In Progress", "amber"),
-        ("Poultry &#8211; Newcastle Vax",  "65",  (today - timedelta(days=3)).strftime("%b %d"),  "Completed",   "green"),
-        ("Cattle &#8211; Brucellosis",     "120", (today + timedelta(days=8)).strftime("%b %d"),  "Scheduled",   "gray"),
-        ("Swine &#8211; Parvovirus",       "20",  (today + timedelta(days=13)).strftime("%b %d"), "Scheduled",   "gray"),
+        ("Cattle &#8211; FMD Vaccine (Raksha)",       "245", (today + timedelta(days=2)).strftime("%b %d"),  "Scheduled",   "gray"),
+        ("Buffalo &#8211; HS (Haemorrhagic Septicaemia)","180",(today - timedelta(days=1)).strftime("%b %d"),"In Progress", "amber"),
+        ("Poultry &#8211; Ranikhet Disease (RD)",      "65",  (today - timedelta(days=3)).strftime("%b %d"),  "Completed",   "green"),
+        ("Cattle &#8211; Brucellosis",                 "120", (today + timedelta(days=8)).strftime("%b %d"),  "Scheduled",   "gray"),
+        ("Goat &#8211; PPR Vaccine",                   "160", (today + timedelta(days=13)).strftime("%b %d"), "Scheduled",   "gray"),
     ]
 
     # Build header row
@@ -231,7 +231,7 @@ def page_livestock():
     with st.form("health_log_form", clear_on_submit=True):
         fc1, fc2 = st.columns(2, gap="medium")
         with fc1:
-            animal_type    = st.selectbox("Animal Type", ["Cattle", "Sheep", "Poultry", "Swine"])
+            animal_type    = st.selectbox("Animal Type", ["Cattle", "Buffalo", "Goat", "Poultry"])
             count_affected = st.number_input("Number Affected", min_value=1, step=1)
         with fc2:
             severity      = st.selectbox("Severity", ["Critical", "Moderate", "Minor"])
@@ -239,7 +239,7 @@ def page_livestock():
 
         symptoms = st.text_input(
             "Symptoms / Diagnosis",
-            placeholder="e.g. Respiratory distress, limping",
+            placeholder="e.g. Khurpaka (FMD), Theileriosis, respiratory distress",
         )
         treatment = st.text_area(
             "Treatment Given",

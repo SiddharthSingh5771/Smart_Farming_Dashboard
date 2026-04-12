@@ -12,25 +12,25 @@ from components import (
 
 # Sample message threads (keyed by contact name)
 _THREADS = {
-    "Maria Garcia": [
-        ("Maria Garcia", "Hey, can you check the irrigation schedule for Field B?", "9:02 AM"),
-        ("You",          "Sure, I'll review it this afternoon.",                      "9:15 AM"),
-        ("Maria Garcia", "Also, the pump pressure seems low — irrigation update needed.", "9:48 AM"),
+    "Priya Sharma": [
+        ("Priya Sharma", "Bhaiya, Field B ka irrigation schedule check kar lijiye?", "9:02 AM"),
+        ("You",          "Haan, aaj dopahar mein dekh lunga.",                        "9:15 AM"),
+        ("Priya Sharma", "Pump ka pressure bhi kam lag raha hai — irrigation update needed.", "9:48 AM"),
     ],
-    "John Smith": [
-        ("John Smith", "The Kubota tractor is serviced and ready for pickup.",  "Yesterday"),
-        ("You",        "Great, I'll arrange pickup tomorrow morning.",           "Yesterday"),
+    "Vikram Singh": [
+        ("Vikram Singh", "Sonalika tractor ki servicing ho gayi, pick up ke liye ready hai.",  "Yesterday"),
+        ("You",          "Theek hai, kal subah bhijwa dena.",                                    "Yesterday"),
     ],
-    "Ahmed Hassan": [
-        ("Ahmed Hassan", "I submitted a leave request for next week.",  "3h ago"),
-        ("You",          "Noted, I'll review and approve it today.",    "2h ago"),
+    "Arun Kumar": [
+        ("Arun Kumar", "Sir, agle hafte ke liye chutti ka request bhej diya hai.",  "3h ago"),
+        ("You",        "Theek hai, aaj approve kar dunga.",                           "2h ago"),
     ],
-    "Lisa Chen": [
-        ("Lisa Chen", "Attaching the latest crop analysis report for your review.", "Yesterday"),
+    "Meena Devi": [
+        ("Meena Devi", "Latest crop analysis report attach kar diya hai review ke liye.", "Yesterday"),
     ],
-    "Carlos R.": [
-        ("Carlos R.", "Livestock health check done — all animals are healthy.", "Yesterday"),
-        ("You",       "Excellent work, thanks for the update!",                  "Yesterday"),
+    "Suresh Yadav": [
+        ("Suresh Yadav", "Livestock health check ho gaya — sab janwar healthy hain.", "Yesterday"),
+        ("You",          "Bahut accha, dhanyavaad update ke liye!",                     "Yesterday"),
     ],
 }
 
@@ -42,11 +42,11 @@ def page_messages():
     spacer(10)
 
     contacts = [
-        ("Maria Garcia", "Irrigation update needed",    "2m ago",    True),
-        ("John Smith",   "Equipment ready for pickup",  "1h ago",    False),
-        ("Ahmed Hassan", "Leave request submitted",     "3h ago",    True),
-        ("Lisa Chen",    "Crop report attached",        "Yesterday", False),
-        ("Carlos R.",    "Livestock health check done", "Yesterday", False),
+        ("Priya Sharma",  "Irrigation update needed",    "2m ago",    True),
+        ("Vikram Singh",  "Equipment ready for pickup",  "1h ago",    False),
+        ("Arun Kumar",    "Leave request submitted",     "3h ago",    True),
+        ("Meena Devi",    "Crop report attached",        "Yesterday", False),
+        ("Suresh Yadav",  "Livestock health check done", "Yesterday", False),
     ]
 
     # -------------------------------------------------------------------------
@@ -171,11 +171,11 @@ def page_messages():
                 "To:",
                 [
                     "Select recipient...",
-                    "Maria Garcia",
-                    "John Smith",
-                    "Ahmed Hassan",
-                    "Lisa Chen",
-                    "Carlos Rodriguez",
+                    "Priya Sharma",
+                    "Vikram Singh",
+                    "Arun Kumar",
+                    "Meena Devi",
+                    "Suresh Yadav",
                     "All Team",
                 ],
             )

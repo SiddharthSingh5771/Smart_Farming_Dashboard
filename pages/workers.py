@@ -114,7 +114,7 @@ def page_workers():
         spacer(8)
         progress_bar("Irrigation Tasks",  92, "green")
         progress_bar("Harvesting Tasks",  74, "green")
-        progress_bar("Planting Tasks",    55, "amber")
+        progress_bar("Sowing Tasks",      55, "amber")
         progress_bar("Maintenance Tasks", 38, "amber")
         progress_bar("Record Keeping",    88, "blue")
 
@@ -126,11 +126,11 @@ def page_workers():
     section_title("Team Members", "&#128119;")
 
     workers = [
-        ("Maria Garcia",     "Field Supervisor",      "Active",   "green", "98%", "45"),
-        ("John Smith",       "Equipment Operator",    "Active",   "green", "95%", "38"),
-        ("Ahmed Hassan",     "Irrigation Specialist", "On Leave", "amber", "82%", "29"),
-        ("Lisa Chen",        "Crop Analyst",          "Active",   "green", "97%", "41"),
-        ("Carlos Rodriguez", "Livestock Manager",     "Active",   "green", "96%", "36"),
+        ("Priya Sharma",      "Field Supervisor",      "Active",   "green", "98%", "45"),
+        ("Vikram Singh",      "Equipment Operator",    "Active",   "green", "95%", "38"),
+        ("Arun Kumar",        "Irrigation Specialist", "On Leave", "amber", "82%", "29"),
+        ("Meena Devi",        "Crop Analyst",          "Active",   "green", "97%", "41"),
+        ("Suresh Yadav",      "Livestock Manager",     "Active",   "green", "96%", "36"),
     ]
 
     # Build header row
@@ -230,11 +230,11 @@ def page_workers():
 
     today = datetime.now()
     tasks_data = [
-        ("Irrigate Field C",               "Ahmed Hassan",     "High",   (today + timedelta(days=1)).strftime("%b %d"),  "In Progress", "amber"),
-        ("Harvest Wheat &#8211; Field B",  "Maria Garcia",     "High",   (today + timedelta(days=3)).strftime("%b %d"),  "Pending",     "gray"),
-        ("Service Irrigation Pump",        "John Smith",       "Medium", (today + timedelta(days=4)).strftime("%b %d"),  "Pending",     "gray"),
-        ("Livestock Health Check",         "Carlos Rodriguez", "High",   today.strftime("%b %d"),                        "In Progress", "amber"),
-        ("Soil pH Report &#8211; Field E", "Lisa Chen",        "Low",    (today + timedelta(days=7)).strftime("%b %d"),  "Pending",     "gray"),
+        ("Irrigate Field C",               "Arun Kumar",    "High",   (today + timedelta(days=1)).strftime("%b %d"),  "In Progress", "amber"),
+        ("Harvest Wheat &#8211; Field B",  "Priya Sharma",  "High",   (today + timedelta(days=3)).strftime("%b %d"),  "Pending",     "gray"),
+        ("Service Submersible Pump",       "Vikram Singh",  "Medium", (today + timedelta(days=4)).strftime("%b %d"),  "Pending",     "gray"),
+        ("Livestock Health Check",         "Suresh Yadav",  "High",   today.strftime("%b %d"),                        "In Progress", "amber"),
+        ("Soil pH Report &#8211; Field E", "Meena Devi",    "Low",    (today + timedelta(days=7)).strftime("%b %d"),  "Pending",     "gray"),
     ]
     priority_colors = {"High": "red", "Medium": "amber", "Low": "blue"}
 

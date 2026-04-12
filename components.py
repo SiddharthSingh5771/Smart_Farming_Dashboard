@@ -97,7 +97,7 @@ def apply_dark_plotly(fig, height=320):
 # =============================================================================
 
 def render_realtime_clock():
-    """Displays a real-time updating clock using embedded JavaScript."""
+    """Displays a real-time updating clock using embedded JavaScript (IST)."""
     clock_html = """<!DOCTYPE html>
 <html>
 <head>
@@ -135,7 +135,7 @@ body {
 </div>
 <script>
 function updateClock() {
-    const now  = new Date();
+    const now  = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
     let hours  = now.getHours();
     const ampm = hours >= 12 ? 'PM' : 'AM';
     hours      = hours % 12 || 12;
@@ -144,9 +144,9 @@ function updateClock() {
     document.getElementById('time').textContent =
         String(hours).padStart(2,'0') + ':' + mm + ':' + ss + ' ' + ampm;
     document.getElementById('date').textContent =
-        now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+        now.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
     document.getElementById('day').textContent =
-        now.toLocaleDateString('en-US',{weekday:'long'});
+        now.toLocaleDateString('en-IN',{weekday:'long'}) + ' (IST)';
 }
 updateClock();
 setInterval(updateClock, 1000);
@@ -451,7 +451,6 @@ def top_harvests_card():
             f'</div>'
         )
 
-    # Single complete card — header + rows in one st.markdown call
     st.markdown(
         f'<div class="card">'
         f'<div class="card-title">Top Harvests</div>'
@@ -504,10 +503,9 @@ def seed_stock_levels_card():
         ("Tomato Seeds",    75, "green"),
         ("Potato Tubers",   45, "amber"),
         ("Wheat Grains",    20, "red"),
-        ("Fertilizer Urea", 90, "blue"),
+        ("DAP Fertilizer",  90, "blue"),
     ]
 
-    # Bars rendered outside the title card
     for name, pct, color in stocks:
         progress_bar(name, pct, color)
 
@@ -524,7 +522,7 @@ def revenue_split_donut():
     )
 
     fig = go.Figure(go.Pie(
-        labels=["Sales", "Subsidies", "Services"],
+        labels=["Mandi Sales", "Govt Subsidies", "Services"],
         values=[65, 25, 10],
         hole=0.65,
         marker=dict(colors=[
@@ -550,7 +548,8 @@ def monthly_cashflow_chart():
     # Compact standalone title card
     st.markdown(
         '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
-        '<div class="card-title" style="margin:0;padding:0;">Monthly Cash Flow</div>'
+        '<div class="card-title" style="margin:0;padding:0;">'
+        'Monthly Cash Flow (&#8377; in Lakhs)</div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -559,12 +558,12 @@ def monthly_cashflow_chart():
     fig = go.Figure()
     fig.add_trace(go.Bar(
         name="Income", x=months,
-        y=[58, 74, 82, 66, 83, 95],
+        y=[4.8, 6.2, 6.8, 5.5, 6.9, 7.9],
         marker_color=COLOR_SCHEME["green"],
     ))
     fig.add_trace(go.Bar(
         name="Expense", x=months,
-        y=[38, 49, 63, 53, 55, 66],
+        y=[3.2, 4.1, 5.2, 4.4, 4.6, 5.5],
         marker_color=COLOR_SCHEME["red"],
     ))
     fig.update_layout(
@@ -587,7 +586,7 @@ def expense_breakdown_donut():
     )
 
     fig = go.Figure(go.Pie(
-        labels=["Fertilizers", "Machinery", "Labor", "Utilities"],
+        labels=["Fertilizers & Seeds", "Machinery", "Labour", "Electricity & Water"],
         values=[40, 25, 20, 15],
         hole=0.7,
         marker=dict(colors=[
@@ -599,11 +598,162 @@ def expense_breakdown_donut():
     fig = apply_dark_plotly(fig, height=320)
     fig.update_layout(legend=dict(orientation="v", x=1.02, y=0.5))
     fig.add_annotation(
-        text="<b>$82.4k</b><br>Total",
+        text="<b>&#8377;68.7L</b><br>Total",
         x=0.5, y=0.5, showarrow=False,
         font=dict(color=COLOR_SCHEME["title"], size=16),
     )
     st.plotly_chart(fig, use_container_width=True)
+
+
+# =============================================================================
+# TRANSACTION TABLE COMPONENT
+# =============================================================================
+
+def recent_transactions_card(transactions=None):
+    """Render a recent transactions table card.
+
+    Args:
+        transactions: Optional list of tuples:
+            (description, category, date, amount_display, color)
+            - color: 'green' for income, 'red' for expense
+        Falls back to default Indian farm sample data when None.
+    """
+    if transactions is None:
+        transactions = [
+            ("Mandi Sale &#8211; Rice (Sona Masoori)",  "Income",    "Dec 15", "+&#8377;2,85,000", "green"),
+            ("DAP Fertilizer &#8211; 50 bags",           "Expense",   "Dec 12", "-&#8377;67,500",   "red"),
+            ("PM-KISAN Installment",                     "Subsidy",   "Dec 10", "+&#8377;6,000",    "green"),
+            ("Diesel &#8211; Mahindra Tractor",          "Fuel",      "Dec 08", "-&#8377;12,400",   "red"),
+            ("Labour Wages &#8211; Weekly",              "Labour",    "Dec 07", "-&#8377;45,000",   "red"),
+            ("Mandi Sale &#8211; Wheat (Sharbati)",      "Income",    "Dec 05", "+&#8377;1,92,000", "green"),
+            ("Electricity Bill &#8211; Borewell",        "Utility",   "Dec 03", "-&#8377;8,200",    "red"),
+            ("Veterinary Visit &#8211; Cattle",          "Livestock", "Dec 01", "-&#8377;3,500",    "red"),
+        ]
+
+    # -------------------------------------------------------------------------
+    # CATEGORY ICON MAPPING
+    # -------------------------------------------------------------------------
+    cat_icons = {
+        "Income"   : "&#128200;",
+        "Expense"  : "&#128181;",
+        "Subsidy"  : "&#127793;",
+        "Fuel"     : "&#9981;&#65039;",
+        "Labour"   : "&#128119;",
+        "Utility"  : "&#9889;",
+        "Livestock": "&#128004;",
+    }
+
+    # -------------------------------------------------------------------------
+    # CATEGORY BADGE COLOR MAPPING
+    # -------------------------------------------------------------------------
+    cat_colors = {
+        "Income"   : "b-green",
+        "Expense"  : "b-red",
+        "Subsidy"  : "b-blue",
+        "Fuel"     : "b-amber",
+        "Labour"   : "b-amber",
+        "Utility"  : "b-gray",
+        "Livestock": "b-gray",
+    }
+
+    # -------------------------------------------------------------------------
+    # TABLE HEADER
+    # -------------------------------------------------------------------------
+    header = (
+        f'<div style="display:flex;padding:10px 0 10px 12px;'
+        f'border-bottom:2px solid {COLOR_SCHEME["border"]};'
+        f'font-size:0.78rem;color:{COLOR_SCHEME["muted"]};'
+        f'font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">'
+        f'<div style="flex:3;">Description</div>'
+        f'<div style="flex:1.2;text-align:center;">Category</div>'
+        f'<div style="flex:1;text-align:center;">Date</div>'
+        f'<div style="flex:1.2;text-align:right;">Amount</div>'
+        f'</div>'
+    )
+
+    # -------------------------------------------------------------------------
+    # TABLE ROWS
+    # -------------------------------------------------------------------------
+    rows = ""
+    for desc, category, date, amount, color in transactions:
+        amount_color = COLOR_SCHEME["green"] if color == "green" else COLOR_SCHEME["red"]
+        icon         = cat_icons.get(category, "&#128196;")
+        badge_class  = cat_colors.get(category, "b-gray")
+        indicator    = COLOR_SCHEME["green"] if color == "green" else COLOR_SCHEME["red"]
+
+        rows += (
+            f'<div style="display:flex;align-items:center;'
+            f'padding:12px 0 12px 12px;'
+            f'border-bottom:1px solid rgba(255,255,255,0.04);'
+            f'border-left:3px solid {indicator};'
+            f'margin-left:-18px;">'
+
+            # Description with category icon
+            f'<div style="flex:3;display:flex;align-items:center;gap:10px;">'
+            f'<span style="font-size:1.1rem;opacity:0.75;flex-shrink:0;">{icon}</span>'
+            f'<div style="font-weight:600;color:{COLOR_SCHEME["title"]};'
+            f'font-size:0.88rem;line-height:1.3;">{desc}</div>'
+            f'</div>'
+
+            # Category badge
+            f'<div style="flex:1.2;text-align:center;">'
+            f'<span class="badge {badge_class}" '
+            f'style="font-size:0.68rem;padding:3px 10px;">{category}</span>'
+            f'</div>'
+
+            # Date
+            f'<div style="flex:1;text-align:center;'
+            f'color:{COLOR_SCHEME["muted"]};font-size:0.82rem;">{date}</div>'
+
+            # Amount
+            f'<div style="flex:1.2;text-align:right;font-weight:700;'
+            f'color:{amount_color};font-size:0.92rem;'
+            f'font-variant-numeric:tabular-nums;">{amount}</div>'
+
+            f'</div>'
+        )
+
+    # -------------------------------------------------------------------------
+    # FOOTER SUMMARY
+    # -------------------------------------------------------------------------
+    income_count  = sum(1 for _, _, _, _, c in transactions if c == "green")
+    expense_count = sum(1 for _, _, _, _, c in transactions if c == "red")
+
+    footer = (
+        f'<div style="display:flex;justify-content:space-between;'
+        f'align-items:center;padding:12px 0 2px 0;'
+        f'border-top:1px solid {COLOR_SCHEME["border"]};margin-top:4px;">'
+        f'<div style="display:flex;gap:16px;font-size:0.78rem;">'
+        f'<span style="color:{COLOR_SCHEME["green"]};">'
+        f'&#9650; {income_count} Income</span>'
+        f'<span style="color:{COLOR_SCHEME["red"]};">'
+        f'&#9660; {expense_count} Expenses</span>'
+        f'</div>'
+        f'<div style="font-size:0.75rem;color:{COLOR_SCHEME["muted"]};">'
+        f'Showing {len(transactions)} transactions</div>'
+        f'</div>'
+    )
+
+    # -------------------------------------------------------------------------
+    # SINGLE COMPLETE CARD
+    # -------------------------------------------------------------------------
+    st.markdown(
+        f'<div class="card" style="padding:18px 18px 14px 18px;">'
+
+        # Card title row
+        f'<div style="display:flex;justify-content:space-between;'
+        f'align-items:center;margin-bottom:14px;">'
+        f'<div class="card-title" style="margin:0;">&#128203; Recent Transactions</div>'
+        f'<span style="font-size:0.72rem;font-weight:400;'
+        f'color:{COLOR_SCHEME["muted"]};">Latest first</span>'
+        f'</div>'
+
+        f'{header}'
+        f'{rows}'
+        f'{footer}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 
 # =============================================================================

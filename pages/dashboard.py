@@ -67,7 +67,7 @@ def page_dashboard():
         vertical_alignment="center",
     )
     with header_col1:
-        page_title("Dashboard", "Welcome back, James Mason", show_live=True)
+        page_title("Dashboard", "Welcome back, Rajesh Patel", show_live=True)
     with header_col2:
         render_realtime_clock()
 
@@ -105,7 +105,7 @@ def page_dashboard():
     else:
         weather_not_configured_card()
 
-        # -------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
     # FARM OVERVIEW KPIs
     # -------------------------------------------------------------------------
     section_title("Farm Overview", "&#128200;")
@@ -124,7 +124,6 @@ def page_dashboard():
         weather_footer      = ""
 
     # All four KPI cards in one single HTML block
-    # display:flex guarantees identical size, same row, proportionate width
     st.markdown(
         f'<div style="display:flex;flex-direction:row;gap:16px;'
         f'margin-bottom:20px;align-items:stretch;">'
@@ -166,7 +165,7 @@ def page_dashboard():
         f'<div class="card" style="flex:1;margin:0;min-width:0;'
         f'display:flex;flex-direction:column;justify-content:space-between;">'
         f'<div class="card-title">Est. Revenue</div>'
-        f'<div class="kpi">$12.5k</div>'
+        f'<div class="kpi">&#8377;10.4L</div>'
         f'<div style="margin-top:10px;">'
         f'<span class="badge b-amber">&#9650; 8% vs last month</span>'
         f'</div>'

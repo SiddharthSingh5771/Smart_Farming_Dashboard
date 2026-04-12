@@ -329,7 +329,7 @@ def top_header():
             f"General,Farm Location,{_city}\n"
             "Farm Overview,Field Health,92% Optimal\n"
             "Finance,Net Profit Margin,43.2%\n"
-            "Finance,Revenue YTD,$145250\n"
+            "Finance,Revenue YTD,₹1.21 Cr\n"
             "Plantation,Cultivated Area,450 Hectares\n"
             f"Plantation,Last AI Crop Recommendation,{_crop}\n"
             "Livestock,Total Animals,650\n"
@@ -352,12 +352,12 @@ def top_header():
             f"""
             <div style="display:flex; align-items:center; gap:10px; justify-content:flex-end;">
                 <div style="text-align:right;">
-                    <div style="font-weight:700; color:{COLOR_SCHEME["title"]}; font-size:0.9rem;">James Mason</div>
+                    <div style="font-weight:700; color:{COLOR_SCHEME["title"]}; font-size:0.9rem;">Rajesh Patel</div>
                     <div style="font-size:0.7rem; color:{COLOR_SCHEME["muted"]};">Farm Owner</div>
                 </div>
                 <div style="width:34px; height:34px; background:linear-gradient(135deg, #22c55e, #16a34a);
                             border-radius:50%; display:flex; align-items:center; justify-content:center;
-                            font-weight:600; color:white; font-size:0.8rem;">JM</div>
+                            font-weight:600; color:white; font-size:0.8rem;">RP</div>
             </div>
             """,
             unsafe_allow_html=True,

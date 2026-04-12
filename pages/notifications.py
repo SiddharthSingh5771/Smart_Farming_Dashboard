@@ -27,19 +27,19 @@ def page_notifications():
     # -------------------------------------------------------------------------
     all_notifications = {
         "Today": [
-            ("📋", "New Harvest Report", "Report for this week ready for review",         "10:30 AM", "New",    "green",  "New"),
-            ("💧", "Low Water Alert",    "Field 2 irrigation system running low",          "9:45 AM",  "Alert",  "amber",  "Alerts"),
-            ("💬", "New Message",        "Maria sent you a message about irrigation",      "8:20 AM",  "Unread", "blue",   "Messages"),
+            ("📋", "New Harvest Report", "This week's mandi report is ready for review",          "10:30 AM", "New",    "green",  "New"),
+            ("💧", "Low Water Alert",    "Field 2 ki borewell water level kam ho raha hai",         "9:45 AM",  "Alert",  "amber",  "Alerts"),
+            ("💬", "New Message",        "Priya ne irrigation ke baare mein message bheja hai",     "8:20 AM",  "Unread", "blue",   "Messages"),
         ],
         "Yesterday": [
-            ("🔧", "Maintenance Overdue",  "Tractor service due — Schedule immediately",  "Yesterday","Critical","red",   "Alerts"),
-            ("🌧️", "Weather Warning",      "Heavy rain expected tomorrow morning",        "Yesterday","Warning", "amber",  "Alerts"),
-            ("✅", "Task Completed",       "Field 3 harvesting completed successfully",    "Yesterday","Done",    "green",  "Completed"),
+            ("🔧", "Maintenance Overdue",  "Tractor ki servicing baaki hai — turant schedule karein", "Yesterday","Critical","red",   "Alerts"),
+            ("🌧️", "Weather Warning",      "Kal subah bhaari baarish ki sambhavna hai",               "Yesterday","Warning", "amber",  "Alerts"),
+            ("✅", "Task Completed",       "Field 3 ki katai safaltapoorvak ho gayi",                  "Yesterday","Done",    "green",  "Completed"),
         ],
         "This Week": [
-            ("📦", "Inventory Update", "Fertilizer stock restocked successfully",          "3 days ago","Info",  "blue",   "New"),
-            ("⚙️", "System Update",    "Dashboard updated to latest version",              "4 days ago","Info",  "gray",   "New"),
-            ("👷", "New Worker Added", "Carlos Rodriguez joined the team",                 "5 days ago","New",   "green",  "New"),
+            ("📦", "Inventory Update", "DAP aur Urea ka stock bharaa gaya hai",                  "3 days ago","Info",  "blue",   "New"),
+            ("⚙️", "System Update",    "Dashboard ka latest version update ho gaya hai",           "4 days ago","Info",  "gray",   "New"),
+            ("👷", "New Worker Added", "Suresh Yadav team mein shamil ho gaye hain",              "5 days ago","New",   "green",  "New"),
         ],
     }
 

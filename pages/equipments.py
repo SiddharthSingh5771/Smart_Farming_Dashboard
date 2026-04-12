@@ -45,24 +45,24 @@ def page_equipments():
     # equipment_display: plain text names used in selectbox widgets (no HTML entities)
     # equipment: HTML-safe names used only in the rendered HTML table
     equipment_display = [
-        "Tractor – John Deere 6M",
-        "Harvester – Case IH 8250",
-        "Irrigation Pump #1",
-        "Irrigation Pump #2",
-        "Sprayer – Hardi Commander",
-        "Tractor – Kubota M7",
-        "Seeder – Amazone D9",
-        "Loader – JCB 3CX",
+        "Tractor – Mahindra 575 DI",
+        "Harvester – Swaraj 8100",
+        "Submersible Pump #1",
+        "Submersible Pump #2",
+        "Sprayer – ASPEE Marut",
+        "Tractor – Sonalika DI 60",
+        "Seed Drill – Dasmesh 9100",
+        "JCB 3DX Loader",
     ]
     equipment = [
-        ("Tractor &#8211; John Deere 6M",   "Field Work",        "Operational", "green", "87%", "1,240 hrs"),
-        ("Harvester &#8211; Case IH 8250",  "Harvesting",        "Operational", "green", "61%", "890 hrs"),
-        ("Irrigation Pump #1",              "Water Supply",      "Maintenance", "amber", "45%", "340 hrs"),
-        ("Irrigation Pump #2",              "Water Supply",      "Operational", "green", "78%", "512 hrs"),
-        ("Sprayer &#8211; Hardi Commander", "Crop Protection",   "Operational", "green", "92%", "210 hrs"),
-        ("Tractor &#8211; Kubota M7",       "Field Work",        "Service Due", "red",   "12%", "2,100 hrs"),
-        ("Seeder &#8211; Amazone D9",       "Planting",          "Operational", "green", "55%", "430 hrs"),
-        ("Loader &#8211; JCB 3CX",          "Material Handling", "Maintenance", "amber", "30%", "680 hrs"),
+        ("Tractor &#8211; Mahindra 575 DI",   "Field Work",        "Operational", "green", "87%", "1,240 hrs"),
+        ("Harvester &#8211; Swaraj 8100",      "Harvesting",        "Operational", "green", "61%", "890 hrs"),
+        ("Submersible Pump #1",                "Water Supply",      "Maintenance", "amber", "45%", "340 hrs"),
+        ("Submersible Pump #2",                "Water Supply",      "Operational", "green", "78%", "512 hrs"),
+        ("Sprayer &#8211; ASPEE Marut",        "Crop Protection",   "Operational", "green", "92%", "210 hrs"),
+        ("Tractor &#8211; Sonalika DI 60",     "Field Work",        "Service Due", "red",   "12%", "2,100 hrs"),
+        ("Seed Drill &#8211; Dasmesh 9100",    "Sowing",            "Operational", "green", "55%", "430 hrs"),
+        ("JCB 3DX Loader",                     "Material Handling", "Maintenance", "amber", "30%", "680 hrs"),
     ]
 
     # Build header row
@@ -113,7 +113,6 @@ def page_equipments():
     ch1, ch2 = st.columns([1.5, 1], gap="medium")
 
     with ch1:
-        # Standalone complete card-header — no wrapping card div
         st.markdown(
             f'<div class="card-header">4-Month Utilization (%)</div>',
             unsafe_allow_html=True,
@@ -140,7 +139,6 @@ def page_equipments():
         st.plotly_chart(apply_dark_plotly(fig, 260), use_container_width=True)
 
     with ch2:
-        # Standalone complete card-header — no wrapping card div
         st.markdown(
             f'<div class="card-header">Fuel &amp; Supply Levels</div>',
             unsafe_allow_html=True,
@@ -161,11 +159,11 @@ def page_equipments():
 
     today = datetime.now()
     maintenance = [
-        ("Tractor &#8211; Kubota M7",      "Full Service",       "Overdue",     (today - timedelta(days=4)).strftime("%b %d"),  "red",   "Miguel Torres"),
-        ("Irrigation Pump #1",             "Seal Replacement",   "In Progress", (today - timedelta(days=1)).strftime("%b %d"),  "amber", "John Smith"),
-        ("Loader &#8211; JCB 3CX",         "Hydraulic Check",    "Scheduled",   (today + timedelta(days=3)).strftime("%b %d"),  "gray",  "Ahmed Hassan"),
-        ("Harvester &#8211; Case IH 8250", "Pre-Season Service", "Scheduled",   (today + timedelta(days=8)).strftime("%b %d"),  "gray",  "Maria Garcia"),
-        ("Sprayer &#8211; Hardi Commander","Nozzle Calibration", "Scheduled",   (today + timedelta(days=10)).strftime("%b %d"), "gray",  "Lisa Chen"),
+        ("Tractor &#8211; Sonalika DI 60",   "Full Service",       "Overdue",     (today - timedelta(days=4)).strftime("%b %d"),  "red",   "Suresh Yadav"),
+        ("Submersible Pump #1",               "Seal Replacement",   "In Progress", (today - timedelta(days=1)).strftime("%b %d"),  "amber", "Vikram Singh"),
+        ("JCB 3DX Loader",                    "Hydraulic Check",    "Scheduled",   (today + timedelta(days=3)).strftime("%b %d"),  "gray",  "Arun Kumar"),
+        ("Harvester &#8211; Swaraj 8100",     "Pre-Season Service", "Scheduled",   (today + timedelta(days=8)).strftime("%b %d"),  "gray",  "Priya Sharma"),
+        ("Sprayer &#8211; ASPEE Marut",       "Nozzle Calibration", "Scheduled",   (today + timedelta(days=10)).strftime("%b %d"), "gray",  "Meena Devi"),
     ]
 
     # Build header row
@@ -224,10 +222,10 @@ def page_equipments():
                 ["Routine Service", "Repair", "Inspection", "Replacement", "Calibration"],
             )
         with fc2:
-            technician = st.text_input("Technician Name", placeholder="e.g. John Smith")
+            technician = st.text_input("Technician Name", placeholder="e.g. Suresh Yadav")
             maint_date = st.date_input("Date Performed")
 
-        cost  = st.number_input("Cost ($)", min_value=0.0, step=10.0, format="%.2f")
+        cost  = st.number_input("Cost (₹)", min_value=0.0, step=500.0, format="%.2f")
         notes = st.text_area(
             "Notes",
             placeholder="Describe the maintenance work performed...",
@@ -248,7 +246,7 @@ def page_equipments():
                 })
                 st.success(
                     f"Maintenance logged for **{eq_name}** — "
-                    f"{maint_type} on {maint_date} (${cost:.2f})"
+                    f"{maint_type} on {maint_date} (₹{cost:,.2f})"
                 )
             else:
                 st.warning("Please enter a technician name.")
@@ -269,7 +267,7 @@ def page_equipments():
                 f'<div style="flex:1;text-align:center;color:{COLOR_SCHEME["muted"]};'
                 f'font-size:0.85rem;">{entry["date"]}</div>'
                 f'<div style="flex:1;text-align:right;color:{COLOR_SCHEME["green"]};'
-                f'font-weight:600;">${entry["cost"]:.2f}</div>'
+                f'font-weight:600;">&#8377;{entry["cost"]:,.2f}</div>'
                 f'</div>'
             )
         st.markdown(

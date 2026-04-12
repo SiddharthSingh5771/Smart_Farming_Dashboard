@@ -73,12 +73,7 @@ DISEASE_TREATMENTS = {
 
 
 def _get_treatment(disease_class: str) -> str:
-    """Return treatment advice for the given disease class string.
-
-    Matches on the disease part (after '___') only, so 'Apple___Black_rot'
-    and 'Grape___Black_rot' don't accidentally share apple-specific advice.
-    """
-    # disease_class format: "Crop___Disease_name" or "Crop___healthy"
+    """Return treatment advice for the given disease class string."""
     parts = disease_class.split("___", 1)
     disease_part = parts[1] if len(parts) == 2 else disease_class
     for key, advice in DISEASE_TREATMENTS.items():
@@ -160,7 +155,6 @@ def page_plantation():
         ov1, ov2 = st.columns([1.4, 1], gap="medium")
 
         with ov1:
-            # Compact standalone title card
             st.markdown(
                 '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
                 '<div class="card-title" style="margin:0;padding:0;">'
@@ -196,7 +190,6 @@ def page_plantation():
             st.plotly_chart(apply_dark_plotly(fig, 280), use_container_width=True)
 
         with ov2:
-            # Compact standalone title card
             st.markdown(
                 '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
                 '<div class="card-title" style="margin:0;padding:0;">'
@@ -213,7 +206,7 @@ def page_plantation():
 
         spacer(10)
 
-        # Active crop schedule table — single complete card
+        # Active crop schedule table — Indian crops & Indian season context
         header_html = (
             f'<div style="display:flex;padding:8px 0;'
             f'border-bottom:2px solid {COLOR_SCHEME["border"]};'
@@ -229,11 +222,11 @@ def page_plantation():
         )
 
         crops_data = [
-            ("Rice (Sona Masoori)", "Field A &#8211; North",   "Aug 01", "Nov 15", "92%",  "Growing",    "green"),
-            ("Wheat (Sharbati)",    "Field B &#8211; South",   "Sep 10", "Jan 20", "88%",  "Growing",    "green"),
-            ("Tomato (Hybrid)",     "Field C &#8211; East",    "Sep 15", "Dec 10", "65%",  "Attention",  "amber"),
-            ("Potato (Jyoti)",      "Field D &#8211; West",    "Jul 20", "Oct 30", "100%", "Harvest",    "blue"),
-            ("Maize (Pioneer)",     "Field E &#8211; Central", "Aug 25", "Nov 30", "41%",  "Low Growth", "red"),
+            ("Rice (Sona Masoori)",  "Field A &#8211; North",   "Jun 15", "Oct 30", "92%",  "Growing",    "green"),
+            ("Wheat (Sharbati)",     "Field B &#8211; South",   "Nov 01", "Mar 20", "88%",  "Growing",    "green"),
+            ("Tomato (Hybrid)",      "Field C &#8211; East",    "Sep 15", "Dec 10", "65%",  "Attention",  "amber"),
+            ("Potato (Kufri Jyoti)", "Field D &#8211; West",    "Oct 10", "Jan 30", "100%", "Harvest",    "blue"),
+            ("Bajra (Pearl Millet)", "Field E &#8211; Central", "Jul 01", "Sep 30", "41%",  "Low Growth", "red"),
         ]
 
         rows_html = ""
@@ -257,7 +250,6 @@ def page_plantation():
                 f'</div>'
             )
 
-        # Single complete card — header + rows in one st.markdown call
         st.markdown(
             f'<div class="card">'
             f'<div class="card-title">Active Crop Schedule</div>'
@@ -285,7 +277,6 @@ def page_plantation():
         cr_left, cr_right = st.columns([1, 1.6], gap="large")
 
         with cr_left:
-            # Compact standalone title card
             st.markdown(
                 '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
                 '<div class="card-title" style="margin:0;padding:0;">'
@@ -322,7 +313,6 @@ def page_plantation():
                 top3      = st.session_state.get("crop_top3", [])
                 inputs    = st.session_state.get("crop_inputs", ())
 
-                # Primary result — single complete card
                 top3      = st.session_state.get("crop_top3", [])
                 top_prob  = top3[0][1] if top3 else 0
                 if top_prob >= 0.70:
@@ -345,7 +335,6 @@ def page_plantation():
 
                 spacer(10)
 
-                # Alternative crops — single complete card
                 if len(top3) > 1:
                     alt_rows = ""
                     for i, (alt_crop, prob) in enumerate(top3[1:], 2):
@@ -378,7 +367,6 @@ def page_plantation():
                         unsafe_allow_html=True,
                     )
 
-                # Input summary
                 if inputs:
                     N_, P_, K_, T_, H_, pH_, R_ = inputs
                     st.markdown(
@@ -399,7 +387,6 @@ def page_plantation():
                         unsafe_allow_html=True,
                     )
             else:
-                # Empty state card
                 st.markdown(
                     f'<div class="card" style="text-align:center;padding:80px 20px;">'
                     f'<div style="font-size:3rem;margin-bottom:14px;">&#127807;</div>'
@@ -434,7 +421,6 @@ def page_plantation():
         dd_left, dd_right = st.columns([1, 1.3], gap="large")
 
         with dd_left:
-            # Compact standalone title card
             st.markdown(
                 '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
                 '<div class="card-title" style="margin:0;padding:0;">'
@@ -457,10 +443,8 @@ def page_plantation():
                     with st.spinner("Analyzing leaf image..."):
                         img       = image.resize((224, 224))
                         img_array = np.array(img)
-                        # Handle RGBA (4-channel) → RGB
                         if img_array.ndim == 3 and img_array.shape[-1] == 4:
                             img_array = img_array[..., :3]
-                        # Handle grayscale (2-D or single-channel) → RGB
                         elif img_array.ndim == 2:
                             img_array = np.stack([img_array] * 3, axis=-1)
                         elif img_array.ndim == 3 and img_array.shape[-1] == 1:
@@ -492,7 +476,6 @@ def page_plantation():
                 treatment  = _get_treatment(raw_name)
                 bclass     = "b-green" if is_healthy else "b-red"
 
-                # Primary result — single complete card
                 st.markdown(
                     f'<div class="card" style="text-align:center;padding:28px 20px;'
                     f'border-color:{accent}44;">'
@@ -509,7 +492,6 @@ def page_plantation():
 
                 spacer(10)
 
-                # Treatment card
                 if not is_healthy:
                     st.markdown(
                         f'<div style="padding:16px 18px;'
@@ -526,7 +508,6 @@ def page_plantation():
                         unsafe_allow_html=True,
                     )
 
-                # Alternative matches — single complete card
                 top3 = res.get("top3", [])
                 if len(top3) > 1:
                     alt_rows = ""
@@ -558,7 +539,6 @@ def page_plantation():
                         unsafe_allow_html=True,
                     )
             else:
-                # Empty state card
                 st.markdown(
                     f'<div class="card" style="text-align:center;padding:80px 20px;">'
                     f'<div style="font-size:3rem;margin-bottom:14px;">&#128269;</div>'
