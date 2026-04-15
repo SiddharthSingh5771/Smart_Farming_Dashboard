@@ -4,6 +4,7 @@
 import json
 import streamlit as st
 import numpy as np
+from io import BytesIO
 from pathlib import Path
 from PIL import Image
 import joblib
@@ -24,8 +25,6 @@ from components import (
 
 _ROOT = Path(__file__).parent.parent
 
-# Load disease class labels from the JSON saved during training.
-# Falls back to the hardcoded list if the file doesn't exist yet.
 _CLASSES_FILE = _ROOT / "disease_classes.json"
 if _CLASSES_FILE.exists():
     with open(_CLASSES_FILE) as _f:
@@ -49,31 +48,30 @@ else:
     ]
 
 DISEASE_TREATMENTS = {
-    "Apple_scab"           : "Apply fungicides like captan or mancozeb. Remove fallen leaves.",
-    "Black_rot"            : "Prune infected branches. Use copper-based fungicide sprays.",
-    "Cedar_apple_rust"     : "Apply myclobutanil fungicide early in the season.",
-    "Powdery_mildew"       : "Use sulfur or potassium bicarbonate sprays. Improve air circulation.",
-    "Cercospora_leaf_spot" : "Apply mancozeb or chlorothalonil fungicide. Rotate crops.",
-    "Common_rust"          : "Plant resistant varieties. Apply triazole fungicide if severe.",
-    "Northern_Leaf_Blight" : "Use certified disease-free seeds. Apply strobilurin fungicide.",
-    "Bacterial_spot"       : "Use copper-based bactericides. Avoid overhead irrigation.",
-    "Early_blight"         : "Remove infected leaves. Apply chlorothalonil or mancozeb.",
-    "Late_blight"          : "Apply metalaxyl-based fungicide immediately. Destroy infected plants.",
-    "Leaf_Mold"            : "Improve ventilation. Apply copper fungicide.",
-    "Septoria_leaf_spot"   : "Remove lower leaves. Apply mancozeb or chlorothalonil.",
-    "Target_Spot"          : "Apply strobilurin or tebuconazole fungicide.",
+    "Apple_scab"            : "Apply fungicides like captan or mancozeb. Remove fallen leaves.",
+    "Black_rot"             : "Prune infected branches. Use copper-based fungicide sprays.",
+    "Cedar_apple_rust"      : "Apply myclobutanil fungicide early in the season.",
+    "Powdery_mildew"        : "Use sulfur or potassium bicarbonate sprays. Improve air circulation.",
+    "Cercospora_leaf_spot"  : "Apply mancozeb or chlorothalonil fungicide. Rotate crops.",
+    "Common_rust"           : "Plant resistant varieties. Apply triazole fungicide if severe.",
+    "Northern_Leaf_Blight"  : "Use certified disease-free seeds. Apply strobilurin fungicide.",
+    "Bacterial_spot"        : "Use copper-based bactericides. Avoid overhead irrigation.",
+    "Early_blight"          : "Remove infected leaves. Apply chlorothalonil or mancozeb.",
+    "Late_blight"           : "Apply metalaxyl-based fungicide immediately. Destroy infected plants.",
+    "Leaf_Mold"             : "Improve ventilation. Apply copper fungicide.",
+    "Septoria_leaf_spot"    : "Remove lower leaves. Apply mancozeb or chlorothalonil.",
+    "Target_Spot"           : "Apply strobilurin or tebuconazole fungicide.",
     "Yellow_Leaf_Curl_Virus": "Control whitefly populations. Remove and destroy infected plants.",
-    "mosaic_virus"         : "Remove infected plants. Control aphid vectors.",
-    "Leaf_scorch"          : "Ensure adequate irrigation. Remove and destroy infected leaves.",
-    "Haunglongbing"        : "No cure available. Remove affected trees and control psyllid insects.",
-    "Esca"                 : "Prune infected wood. Apply systemic fungicide.",
-    "Leaf_blight"          : "Apply copper fungicide. Avoid wetting foliage.",
-    "healthy"              : "Plant appears healthy. Continue regular monitoring and care.",
+    "mosaic_virus"          : "Remove infected plants. Control aphid vectors.",
+    "Leaf_scorch"           : "Ensure adequate irrigation. Remove and destroy infected leaves.",
+    "Haunglongbing"         : "No cure available. Remove affected trees and control psyllid insects.",
+    "Esca"                  : "Prune infected wood. Apply systemic fungicide.",
+    "Leaf_blight"           : "Apply copper fungicide. Avoid wetting foliage.",
+    "healthy"               : "Plant appears healthy. Continue regular monitoring and care.",
 }
 
 
 def _get_treatment(disease_class: str) -> str:
-    """Return treatment advice for the given disease class string."""
     parts = disease_class.split("___", 1)
     disease_part = parts[1] if len(parts) == 2 else disease_class
     for key, advice in DISEASE_TREATMENTS.items():
@@ -103,7 +101,6 @@ def _load_disease_model():
 # =============================================================================
 
 def _section_banner(icon, title, subtitle, accent):
-    """Full-width banner that acts as a clear section divider."""
     st.markdown(
         f'<div style="background:linear-gradient(135deg,{accent}22 0%,rgba(15,23,42,0.4) 100%);'
         f'border:1px solid {accent}44;border-left:4px solid {accent};'
@@ -122,14 +119,164 @@ def _section_banner(icon, title, subtitle, accent):
 
 
 # =============================================================================
+# CROP STATE HELPERS
+# =============================================================================
+
+_CROP_DEFAULTS = {
+    "N" : 50,
+    "P" : 50,
+    "K" : 50,
+    "T" : 25.0,
+    "H" : 70.0,
+    "ph": 6.5,
+    "R" : 100.0,
+}
+
+
+def _crop_widget_key(param: str) -> str:
+    gen = st.session_state.get("cr_reset_gen", 0)
+    return f"cr_{param}_gen{gen}"
+
+
+def _init_crop_state():
+    if "cr_reset_gen" not in st.session_state:
+        st.session_state["cr_reset_gen"] = 0
+    for k in ("crop_result", "crop_top3", "crop_inputs"):
+        if k not in st.session_state:
+            st.session_state[k] = (
+                None if k == "crop_result"
+                else [] if k == "crop_top3"
+                else ()
+            )
+
+
+def _clear_crop_state():
+    st.session_state["cr_reset_gen"] = st.session_state.get("cr_reset_gen", 0) + 1
+    st.session_state["crop_result"]  = None
+    st.session_state["crop_top3"]    = []
+    st.session_state["crop_inputs"]  = ()
+
+
+def _read_crop_input(param: str):
+    return st.session_state.get(_crop_widget_key(param), _CROP_DEFAULTS[param])
+
+
+def _inputs_are_dirty():
+    return any(
+        _read_crop_input(p) != d
+        for p, d in _CROP_DEFAULTS.items()
+    )
+
+
+# =============================================================================
+# DISEASE STATE HELPERS
+# =============================================================================
+
+def _init_disease_state():
+    defaults = {
+        "dd_state"  : "idle",
+        "dd_image"  : None,
+        "dd_result" : None,
+        "dd_key"    : 0,
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+
+def _dd_reset():
+    """Reset everything — called by every Remove button via on_click."""
+    st.session_state["dd_state"]  = "idle"
+    st.session_state["dd_image"]  = None
+    st.session_state["dd_result"] = None
+    st.session_state["dd_key"]    = st.session_state.get("dd_key", 0) + 1
+
+
+def _dd_run_inference(disease_model):
+    """Run model on stored image bytes and store result."""
+    image     = Image.open(BytesIO(st.session_state["dd_image"]))
+    img       = image.resize((224, 224))
+    img_array = np.array(img)
+
+    if img_array.ndim == 3 and img_array.shape[-1] == 4:
+        img_array = img_array[..., :3]
+    elif img_array.ndim == 2:
+        img_array = np.stack([img_array] * 3, axis=-1)
+    elif img_array.ndim == 3 and img_array.shape[-1] == 1:
+        img_array = np.concatenate([img_array] * 3, axis=-1)
+
+    img_array   = np.expand_dims(img_array / 255.0, axis=0)
+    predictions = disease_model.predict(img_array)
+    top_idx     = int(np.argmax(predictions))
+    top_conf    = float(np.max(predictions))
+    top3_idx    = np.argsort(predictions[0])[::-1][:3]
+    top3        = [
+        (DISEASE_CLASSES[i], float(predictions[0][i]))
+        for i in top3_idx
+    ]
+    st.session_state["dd_result"] = {
+        "class": DISEASE_CLASSES[top_idx],
+        "conf" : top_conf,
+        "top3" : top3,
+    }
+    st.session_state["dd_state"] = "analyzed"
+
+
+# =============================================================================
+# YIELD BADGE HELPER  — two states only
+# =============================================================================
+# Green  : top_prob >= 0.25  OR  gap >= 0.03  → model clearly prefers this crop
+# Gray   : everything else                    → genuinely uncertain
+#
+# "Moderate Yield Expected" badge is intentionally removed.
+# =============================================================================
+
+def _yield_badge(top3: list) -> str:
+    if not top3:
+        return '<span class="badge b-gray">Low Confidence — Verify Inputs</span>'
+
+    top_prob    = top3[0][1]
+    second_prob = top3[1][1] if len(top3) > 1 else 0.0
+    gap         = top_prob - second_prob
+
+    if top_prob >= 0.25 or gap >= 0.03:
+        return '<span class="badge b-green">High Yield Expected</span>'
+    else:
+        return '<span class="badge b-gray">Low Confidence — Verify Inputs</span>'
+
+
+# =============================================================================
+# RED DANGER BUTTON STYLE
+# =============================================================================
+
+def _inject_danger_btn_style():
+    st.markdown(
+        """
+        <style>
+        div[data-testid="stButton"] > button[kind="secondary"]:has(p:contains("Remove Image")) {
+            background  : rgba(239, 68, 68, 0.15) !important;
+            border-color: rgba(239, 68, 68, 0.60) !important;
+            color       : #f87171                 !important;
+        }
+        div[data-testid="stButton"] > button[kind="secondary"]:has(p:contains("Remove Image")):hover {
+            background  : rgba(239, 68, 68, 0.28) !important;
+            border-color: rgba(239, 68, 68, 0.90) !important;
+            color       : #ffffff                 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# =============================================================================
 # PAGE
 # =============================================================================
 
 def page_plantation():
-    """
-    Plantation management page.
-    Shows Overview KPIs, Crop Recommendation, and Disease Detection.
-    """
+    _init_crop_state()
+    _init_disease_state()
+
     page_title("Plantation", "Crop &amp; Disease Management")
     spacer(10)
 
@@ -138,13 +285,13 @@ def page_plantation():
     # -------------------------------------------------------------------------
     k1, k2, k3, k4 = st.columns(4, gap="large")
     with k1:
-        kpi_card("Total Cultivated Area", "450 ha",   "&#9650; +12%",        "green", "")
+        kpi_card("Total Cultivated Area", "450 ha",   "&#9650; +12%",      "green", "")
     with k2:
-        kpi_card("Active Crops",          "12 Types", "Diverse portfolio",   "green", "")
+        kpi_card("Active Crops",          "12 Types", "Diverse portfolio", "green", "")
     with k3:
-        kpi_card("Harvest In Progress",   "3 Fields", "On schedule",         "amber", "")
+        kpi_card("Harvest In Progress",   "3 Fields", "On schedule",       "amber", "")
     with k4:
-        kpi_card("Soil Health Score",     "7.8 / 10", "Good condition",      "green", "")
+        kpi_card("Soil Health Score",     "7.8 / 10", "Good condition",    "green", "")
 
     spacer(10)
 
@@ -162,24 +309,23 @@ def page_plantation():
                 '</div>',
                 unsafe_allow_html=True,
             )
-
             weeks = ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6", "Wk 7", "Wk 8"]
             fig = go.Figure()
             fig.add_trace(go.Scatter(
                 x=weeks, y=[10, 22, 35, 48, 62, 74, 85, 92],
-                name="Rice &#8211; Field A",
+                name="Rice – Field A",
                 line=dict(color=COLOR_SCHEME["green"], width=3),
                 mode="lines+markers", marker=dict(size=6),
             ))
             fig.add_trace(go.Scatter(
                 x=weeks, y=[8, 18, 30, 44, 55, 68, 78, 88],
-                name="Wheat &#8211; Field B",
+                name="Wheat – Field B",
                 line=dict(color=COLOR_SCHEME["blue"], width=2, dash="dot"),
                 mode="lines+markers", marker=dict(size=6),
             ))
             fig.add_trace(go.Scatter(
                 x=weeks, y=[15, 28, 42, 56, 66, 72, 80, 95],
-                name="Tomato &#8211; Field C",
+                name="Tomato – Field C",
                 line=dict(color=COLOR_SCHEME["amber"], width=2),
                 mode="lines+markers", marker=dict(size=6),
             ))
@@ -206,7 +352,6 @@ def page_plantation():
 
         spacer(10)
 
-        # Active crop schedule table — Indian crops & Indian season context
         header_html = (
             f'<div style="display:flex;padding:8px 0;'
             f'border-bottom:2px solid {COLOR_SCHEME["border"]};'
@@ -220,41 +365,34 @@ def page_plantation():
             f'<div style="flex:1;text-align:right;">Status</div>'
             f'</div>'
         )
-
         crops_data = [
-            ("Rice (Sona Masoori)",  "Field A &#8211; North",   "Jun 15", "Oct 30", "92%",  "Growing",    "green"),
-            ("Wheat (Sharbati)",     "Field B &#8211; South",   "Nov 01", "Mar 20", "88%",  "Growing",    "green"),
-            ("Tomato (Hybrid)",      "Field C &#8211; East",    "Sep 15", "Dec 10", "65%",  "Attention",  "amber"),
-            ("Potato (Kufri Jyoti)", "Field D &#8211; West",    "Oct 10", "Jan 30", "100%", "Harvest",    "blue"),
-            ("Bajra (Pearl Millet)", "Field E &#8211; Central", "Jul 01", "Sep 30", "41%",  "Low Growth", "red"),
+            ("Rice (Sona Masoori)",  "Field A – North",   "Jun 15", "Oct 30", "92%",  "Growing",    "green"),
+            ("Wheat (Sharbati)",     "Field B – South",   "Nov 01", "Mar 20", "88%",  "Growing",    "green"),
+            ("Tomato (Hybrid)",      "Field C – East",    "Sep 15", "Dec 10", "65%",  "Attention",  "amber"),
+            ("Potato (Kufri Jyoti)", "Field D – West",    "Oct 10", "Jan 30", "100%", "Harvest",    "blue"),
+            ("Bajra (Pearl Millet)", "Field E – Central", "Jul 01", "Sep 30", "41%",  "Low Growth", "red"),
         ]
-
         rows_html = ""
         for crop_name, field, sown, harvest, prog, status, color in crops_data:
             rows_html += (
-                f'<div style="display:flex;align-items:center;'
-                f'padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'
-                f'<div style="flex:2;font-weight:600;'
-                f'color:{COLOR_SCHEME["title"]};font-size:0.9rem;">{crop_name}</div>'
-                f'<div style="flex:2;color:{COLOR_SCHEME["muted"]};'
-                f'font-size:0.85rem;">{field}</div>'
-                f'<div style="flex:1;text-align:center;'
-                f'color:{COLOR_SCHEME["muted"]};font-size:0.82rem;">{sown}</div>'
-                f'<div style="flex:1;text-align:center;'
-                f'color:{COLOR_SCHEME["text"]};font-size:0.82rem;">{harvest}</div>'
+                f'<div style="display:flex;align-items:center;padding:10px 0;'
+                f'border-bottom:1px solid rgba(255,255,255,0.05);">'
+                f'<div style="flex:2;font-weight:600;color:{COLOR_SCHEME["title"]};'
+                f'font-size:0.9rem;">{crop_name}</div>'
+                f'<div style="flex:2;color:{COLOR_SCHEME["muted"]};font-size:0.85rem;">{field}</div>'
+                f'<div style="flex:1;text-align:center;color:{COLOR_SCHEME["muted"]};'
+                f'font-size:0.82rem;">{sown}</div>'
+                f'<div style="flex:1;text-align:center;color:{COLOR_SCHEME["text"]};'
+                f'font-size:0.82rem;">{harvest}</div>'
                 f'<div style="flex:1;text-align:center;font-weight:700;'
                 f'color:{COLOR_SCHEME["text"]};">{prog}</div>'
                 f'<div style="flex:1;text-align:right;">'
-                f'<span class="badge b-{color}">{status}</span>'
-                f'</div>'
+                f'<span class="badge b-{color}">{status}</span></div>'
                 f'</div>'
             )
-
         st.markdown(
-            f'<div class="card">'
-            f'<div class="card-title">Active Crop Schedule</div>'
-            f'{header_html}{rows_html}'
-            f'</div>',
+            f'<div class="card"><div class="card-title">Active Crop Schedule</div>'
+            f'{header_html}{rows_html}</div>',
             unsafe_allow_html=True,
         )
 
@@ -274,80 +412,153 @@ def page_plantation():
     crop_model = _load_crop_model()
 
     if crop_model:
-        cr_left, cr_right = st.columns([1, 1.6], gap="large")
 
-        with cr_left:
+        hdr_col, btn_col = st.columns([5, 1])
+        with hdr_col:
             st.markdown(
-                '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
-                '<div class="card-title" style="margin:0;padding:0;">'
-                'Soil &amp; Climate Parameters</div>'
-                '</div>',
+                '<div class="card-title" style="padding:6px 0 10px 0;margin:0;">'
+                'Soil &amp; Climate Parameters</div>',
+                unsafe_allow_html=True,
+            )
+        with btn_col:
+            show_clear = (
+                _inputs_are_dirty()
+                or st.session_state["crop_result"] is not None
+            )
+            st.button(
+                "🗑️ Clear",
+                key=f"cr_clear_btn_{st.session_state['cr_reset_gen']}",
+                on_click=_clear_crop_state,
+                use_container_width=True,
+                help="Reset all inputs and clear results",
+                type="secondary",
+                disabled=not show_clear,
+            )
+
+        r1c1, r1c2, r1c3 = st.columns(3, gap="large")
+        with r1c1:
+            N = st.number_input(
+                "Nitrogen (N)", 0, 140,
+                value=_CROP_DEFAULTS["N"],
+                key=_crop_widget_key("N"),
+            )
+        with r1c2:
+            P = st.number_input(
+                "Phosphorus (P)", 5, 145,
+                value=_CROP_DEFAULTS["P"],
+                key=_crop_widget_key("P"),
+            )
+        with r1c3:
+            K = st.number_input(
+                "Potassium (K)", 5, 205,
+                value=_CROP_DEFAULTS["K"],
+                key=_crop_widget_key("K"),
+            )
+
+        spacer(4)
+
+        r2c1, r2c2, r2c3, r2c4 = st.columns(4, gap="large")
+        with r2c1:
+            temp = st.number_input(
+                "Temperature (°C)", 8.0, 45.0,
+                value=_CROP_DEFAULTS["T"],
+                key=_crop_widget_key("T"),
+            )
+        with r2c2:
+            humidity = st.number_input(
+                "Humidity (%)", 14.0, 100.0,
+                value=_CROP_DEFAULTS["H"],
+                key=_crop_widget_key("H"),
+            )
+        with r2c3:
+            ph = st.number_input(
+                "pH Level", 3.0, 10.0,
+                value=_CROP_DEFAULTS["ph"],
+                key=_crop_widget_key("ph"),
+            )
+        with r2c4:
+            rain = st.number_input(
+                "Rainfall (mm)", 20.0, 300.0,
+                value=_CROP_DEFAULTS["R"],
+                key=_crop_widget_key("R"),
+            )
+
+        spacer(10)
+
+        _, btn_mid, _ = st.columns([2, 2, 2])
+        with btn_mid:
+            recommend_clicked = st.button(
+                "&#127807; Recommend Crop",
+                use_container_width=True,
+                key="cr_btn",
+            )
+
+        if recommend_clicked:
+            features  = np.array([[N, P, K, temp, humidity, ph, rain]])
+            predicted = crop_model.predict(features)[0]
+            try:
+                proba    = crop_model.predict_proba(features)[0]
+                classes  = crop_model.classes_
+                top3_idx = np.argsort(proba)[::-1][:3]
+                top3     = [(classes[i], proba[i]) for i in top3_idx]
+            except AttributeError:
+                top3 = [(predicted, 1.0)]
+            st.session_state["crop_result"] = predicted
+            st.session_state["crop_top3"]   = top3
+            st.session_state["crop_inputs"] = (N, P, K, temp, humidity, ph, rain)
+
+        spacer(12)
+
+        if st.session_state["crop_result"] is not None:
+
+            st.markdown(
+                f'<hr style="border:none;border-top:1px solid {COLOR_SCHEME["border"]};'
+                f'margin:0 0 20px 0;" />',
                 unsafe_allow_html=True,
             )
 
-            N        = st.number_input("Nitrogen (N)",      0,    140,   50,    key="cr_N")
-            P        = st.number_input("Phosphorus (P)",    5,    145,   50,    key="cr_P")
-            K        = st.number_input("Potassium (K)",     5,    205,   50,    key="cr_K")
-            temp     = st.number_input("Temperature (°C)",  8.0,  45.0,  25.0,  key="cr_T")
-            humidity = st.number_input("Humidity (%)",      14.0, 100.0, 70.0,  key="cr_H")
-            ph       = st.number_input("pH Level",          3.0,  10.0,  6.5,   key="cr_ph")
-            rain     = st.number_input("Rainfall (mm)",     20.0, 300.0, 100.0, key="cr_R")
+            crop_name = st.session_state["crop_result"].capitalize()
+            top3      = st.session_state.get("crop_top3", [])
+            inputs    = st.session_state.get("crop_inputs", ())
 
-            if st.button("&#127807; Recommend Crop", use_container_width=True, key="cr_btn"):
-                features = np.array([[N, P, K, temp, humidity, ph, rain]])
-                predicted = crop_model.predict(features)[0]
-                try:
-                    proba    = crop_model.predict_proba(features)[0]
-                    classes  = crop_model.classes_
-                    top3_idx = np.argsort(proba)[::-1][:3]
-                    top3     = [(classes[i], proba[i]) for i in top3_idx]
-                except AttributeError:
-                    top3 = [(predicted, 1.0)]
-                st.session_state["crop_result"] = predicted
-                st.session_state["crop_top3"]   = top3
-                st.session_state["crop_inputs"] = (N, P, K, temp, humidity, ph, rain)
+            # Two-state badge — green or gray, no amber
+            badge = _yield_badge(top3)
 
-        with cr_right:
-            if "crop_result" in st.session_state:
-                crop_name = st.session_state["crop_result"].capitalize()
-                top3      = st.session_state.get("crop_top3", [])
-                inputs    = st.session_state.get("crop_inputs", ())
+            res_col, alt_col = st.columns([1, 1.4], gap="large")
 
-                top3      = st.session_state.get("crop_top3", [])
-                top_prob  = top3[0][1] if top3 else 0
-                if top_prob >= 0.70:
-                    yield_badge = '<span class="badge b-green">High Yield Expected</span>'
-                elif top_prob >= 0.50:
-                    yield_badge = '<span class="badge b-amber">Moderate Yield Expected</span>'
-                else:
-                    yield_badge = '<span class="badge b-gray">Low Confidence — Verify Inputs</span>'
+            with res_col:
                 st.markdown(
-                    f'<div class="card" style="text-align:center;padding:28px 20px;">'
-                    f'<div style="font-size:3rem;margin-bottom:10px;">&#127806;</div>'
+                    f'<div class="card" style="text-align:center;padding:32px 24px;">'
+                    f'<div style="font-size:3.5rem;margin-bottom:10px;">&#127806;</div>'
                     f'<div style="font-size:0.85rem;color:{COLOR_SCHEME["muted"]};'
-                    f'margin-bottom:6px;">Recommended Crop</div>'
-                    f'<div style="font-size:2.4rem;font-weight:800;'
-                    f'color:{COLOR_SCHEME["title"]};margin-bottom:14px;">{crop_name}</div>'
-                    f'{yield_badge}'
+                    f'margin-bottom:6px;text-transform:uppercase;'
+                    f'letter-spacing:0.06em;">Recommended Crop</div>'
+                    f'<div style="font-size:2.6rem;font-weight:800;'
+                    f'color:{COLOR_SCHEME["title"]};margin-bottom:16px;">'
+                    f'{crop_name}</div>'
+                    f'{badge}'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
 
-                spacer(10)
-
+            with alt_col:
                 if len(top3) > 1:
                     alt_rows = ""
                     for i, (alt_crop, prob) in enumerate(top3[1:], 2):
                         pct       = int(prob * 100)
-                        bar_color = COLOR_SCHEME["blue"] if i == 2 else COLOR_SCHEME["amber"]
+                        bar_color = (
+                            COLOR_SCHEME["blue"]
+                            if i == 2
+                            else COLOR_SCHEME["amber"]
+                        )
                         alt_rows += (
-                            f'<div style="margin-bottom:14px;">'
+                            f'<div style="margin-bottom:16px;">'
                             f'<div style="display:flex;justify-content:space-between;'
-                            f'font-size:0.88rem;margin-bottom:5px;">'
-                            f'<span style="color:{COLOR_SCHEME["text"]};">'
-                            f'#{i} {alt_crop.capitalize()}</span>'
-                            f'<span style="font-weight:600;color:{COLOR_SCHEME["muted"]};">'
-                            f'{pct}%</span>'
+                            f'font-size:0.9rem;margin-bottom:6px;">'
+                            f'<span style="color:{COLOR_SCHEME["text"]};font-weight:600;">'
+                            f'#{i}&nbsp;{alt_crop.capitalize()}</span>'
+                            f'<span style="font-weight:700;'
+                            f'color:{COLOR_SCHEME["muted"]};">{pct}%</span>'
                             f'</div>'
                             f'<div style="width:100%;height:10px;'
                             f'background:rgba(255,255,255,0.08);'
@@ -357,49 +568,54 @@ def page_plantation():
                             f'</div>'
                             f'</div>'
                         )
-
                     st.markdown(
-                        f'<div class="card" style="padding:14px 18px;">'
-                        f'<div class="card-title" style="margin-bottom:12px;">'
+                        f'<div class="card" style="padding:20px 22px;">'
+                        f'<div class="card-title" style="margin-bottom:16px;">'
                         f'Alternative Recommendations</div>'
                         f'{alt_rows}'
                         f'</div>',
                         unsafe_allow_html=True,
                     )
 
-                if inputs:
-                    N_, P_, K_, T_, H_, pH_, R_ = inputs
-                    st.markdown(
-                        f'<div style="padding:12px 16px;'
-                        f'background:rgba(255,255,255,0.03);'
-                        f'border-radius:12px;'
-                        f'border:1px solid {COLOR_SCHEME["border"]};margin-top:10px;">'
-                        f'<div style="font-size:0.78rem;color:{COLOR_SCHEME["muted"]};'
-                        f'font-weight:600;margin-bottom:8px;">INPUT SUMMARY</div>'
-                        f'<div style="display:grid;grid-template-columns:1fr 1fr;'
-                        f'gap:6px;font-size:0.82rem;color:{COLOR_SCHEME["text"]};">'
-                        f'<span>N: {N_} | P: {P_} | K: {K_}</span>'
-                        f'<span>Temp: {T_}&#176;C | Humidity: {H_}%</span>'
-                        f'<span>pH: {pH_}</span>'
-                        f'<span>Rainfall: {R_} mm</span>'
-                        f'</div>'
-                        f'</div>',
-                        unsafe_allow_html=True,
-                    )
-            else:
+            spacer(10)
+
+            if inputs:
+                N_, P_, K_, T_, H_, pH_, R_ = inputs
                 st.markdown(
-                    f'<div class="card" style="text-align:center;padding:80px 20px;">'
-                    f'<div style="font-size:3rem;margin-bottom:14px;">&#127807;</div>'
-                    f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.95rem;">'
-                    f'Enter soil parameters on the left and click<br>'
-                    f'<strong style="color:{COLOR_SCHEME["title"]};">Recommend Crop</strong>'
-                    f' to see AI results</div>'
+                    f'<div style="padding:14px 20px;'
+                    f'background:rgba(255,255,255,0.03);'
+                    f'border-radius:12px;'
+                    f'border:1px solid {COLOR_SCHEME["border"]};">'
+                    f'<div style="font-size:0.78rem;color:{COLOR_SCHEME["muted"]};'
+                    f'font-weight:600;text-transform:uppercase;'
+                    f'letter-spacing:0.06em;margin-bottom:10px;">Input Summary</div>'
+                    f'<div style="display:grid;grid-template-columns:repeat(4,1fr);'
+                    f'gap:10px;font-size:0.84rem;color:{COLOR_SCHEME["text"]};">'
+                    f'<span><b>N:</b> {N_}&nbsp;|&nbsp;<b>P:</b> {P_}&nbsp;|&nbsp;<b>K:</b> {K_}</span>'
+                    f'<span><b>Temp:</b> {T_} °C</span>'
+                    f'<span><b>Humidity:</b> {H_}%</span>'
+                    f'<span><b>pH:</b> {pH_}&nbsp;|&nbsp;<b>Rain:</b> {R_} mm</span>'
+                    f'</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
+
+        else:
+            st.markdown(
+                f'<div class="card" style="text-align:center;padding:48px 20px;">'
+                f'<div style="font-size:3rem;margin-bottom:14px;">&#127807;</div>'
+                f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.95rem;">'
+                f'Fill in the soil &amp; climate parameters above and click<br>'
+                f'<strong style="color:{COLOR_SCHEME["title"]};">Recommend Crop</strong>'
+                f' to see AI results.</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
     else:
         st.error(
-            "Crop model not found. Run `train_crop_model.py` to generate `crop_app_model.pkl`."
+            "Crop model not found. "
+            "Run `train_crop_model.py` to generate `crop_app_model.pkl`."
         )
 
     spacer(24)
@@ -418,64 +634,121 @@ def page_plantation():
     disease_model = _load_disease_model()
 
     if disease_model:
+
+        _inject_danger_btn_style()
+
+        dd_state  = st.session_state["dd_state"]
+        dd_image  = st.session_state["dd_image"]
+        dd_result = st.session_state["dd_result"]
+        dd_key    = st.session_state["dd_key"]
+
         dd_left, dd_right = st.columns([1, 1.3], gap="large")
 
+        # ==================================================================
+        # LEFT COLUMN
+        # ==================================================================
         with dd_left:
+
             st.markdown(
-                '<div class="card" style="padding:10px 14px;margin-bottom:8px;">'
-                '<div class="card-title" style="margin:0;padding:0;">'
-                'Upload Plant Leaf Image</div>'
-                '</div>',
+                '<div class="card-title" style="padding:6px 0 10px 0;margin:0;">'
+                'Upload Plant Leaf Image</div>',
                 unsafe_allow_html=True,
             )
 
-            uploaded_file = st.file_uploader(
-                "Choose an image (JPG / PNG)",
-                type=["jpg", "png", "jpeg"],
-                key="dd_upload",
-            )
+            # ── STATE: idle ───────────────────────────────────────────────
+            if dd_state == "idle":
+                uploaded_file = st.file_uploader(
+                    "Choose an image (JPG / PNG)",
+                    type=["jpg", "png", "jpeg"],
+                    key=f"dd_upload_{dd_key}",
+                )
+                if uploaded_file is not None:
+                    st.session_state["dd_image"] = uploaded_file.read()
+                    st.session_state["dd_state"] = "uploaded"
+                    st.rerun()
 
-            if uploaded_file:
-                image = Image.open(uploaded_file)
+            # ── STATE: uploaded ───────────────────────────────────────────
+            elif dd_state == "uploaded":
+                image = Image.open(BytesIO(dd_image))
                 st.image(image, caption="Uploaded Image", use_container_width=True)
+                spacer(6)
 
-                if st.button("&#128300; Analyze Disease", use_container_width=True, key="dd_btn"):
-                    with st.spinner("Analyzing leaf image..."):
-                        img       = image.resize((224, 224))
-                        img_array = np.array(img)
-                        if img_array.ndim == 3 and img_array.shape[-1] == 4:
-                            img_array = img_array[..., :3]
-                        elif img_array.ndim == 2:
-                            img_array = np.stack([img_array] * 3, axis=-1)
-                        elif img_array.ndim == 3 and img_array.shape[-1] == 1:
-                            img_array = np.concatenate([img_array] * 3, axis=-1)
-                        img_array = np.expand_dims(img_array / 255.0, axis=0)
+                btn_a, btn_r = st.columns([2, 1])
+                with btn_a:
+                    if st.button(
+                        "🔬 Analyze Disease",
+                        use_container_width=True,
+                        key="dd_analyze_btn",
+                    ):
+                        with st.spinner("Analyzing leaf image..."):
+                            _dd_run_inference(disease_model)
+                        st.rerun()
 
-                        predictions = disease_model.predict(img_array)
-                        top_idx     = int(np.argmax(predictions))
-                        top_conf    = float(np.max(predictions))
-                        top3_idx    = np.argsort(predictions[0])[::-1][:3]
-                        top3        = [
-                            (DISEASE_CLASSES[i], float(predictions[0][i]))
-                            for i in top3_idx
-                        ]
-                        st.session_state["disease_result"] = {
-                            "class": DISEASE_CLASSES[top_idx],
-                            "conf" : top_conf,
-                            "top3" : top3,
-                        }
+                with btn_r:
+                    st.button(
+                        "🗑️ Remove",
+                        use_container_width=True,
+                        key="dd_remove_uploaded",
+                        type="secondary",
+                        on_click=_dd_reset,
+                    )
 
+            # ── STATE: analyzed ───────────────────────────────────────────
+            elif dd_state == "analyzed":
+                image = Image.open(BytesIO(dd_image))
+                st.image(image, caption="Analyzed Image", use_container_width=True)
+                spacer(6)
+
+                st.button(
+                    "🗑️ Remove Image & Clear Results",
+                    use_container_width=True,
+                    key="dd_remove_analyzed",
+                    type="secondary",
+                    on_click=_dd_reset,
+                )
+
+        # ==================================================================
+        # RIGHT COLUMN
+        # ==================================================================
         with dd_right:
-            if "disease_result" in st.session_state:
-                res        = st.session_state["disease_result"]
-                raw_name   = res["class"]
-                disp_name  = raw_name.replace("___", " &#8211; ").replace("_", " ")
+
+            # ── STATE: idle ───────────────────────────────────────────────
+            if dd_state == "idle":
+                st.markdown(
+                    f'<div class="card" style="text-align:center;padding:80px 20px;">'
+                    f'<div style="font-size:3rem;margin-bottom:14px;">&#128269;</div>'
+                    f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.95rem;">'
+                    f'Upload a leaf image on the left and click<br>'
+                    f'<strong style="color:{COLOR_SCHEME["title"]};">'
+                    f'Analyze Disease</strong> to see AI results</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+
+            # ── STATE: uploaded ───────────────────────────────────────────
+            elif dd_state == "uploaded":
+                st.markdown(
+                    f'<div class="card" style="text-align:center;padding:80px 20px;">'
+                    f'<div style="font-size:3rem;margin-bottom:14px;">&#128300;</div>'
+                    f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.95rem;">'
+                    f'Image loaded! Click<br>'
+                    f'<strong style="color:{COLOR_SCHEME["title"]};">'
+                    f'Analyze Disease</strong> to run AI detection.</div>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+
+            # ── STATE: analyzed ───────────────────────────────────────────
+            elif dd_state == "analyzed" and dd_result is not None:
+                raw_name   = dd_result["class"]
+                disp_name  = raw_name.replace("___", " – ").replace("_", " ")
                 is_healthy = "healthy" in raw_name.lower()
                 accent     = COLOR_SCHEME["green"] if is_healthy else COLOR_SCHEME["red"]
                 icon       = "&#9989;" if is_healthy else "&#9888;&#65039;"
                 treatment  = _get_treatment(raw_name)
                 bclass     = "b-green" if is_healthy else "b-red"
 
+                # Main result card
                 st.markdown(
                     f'<div class="card" style="text-align:center;padding:28px 20px;'
                     f'border-color:{accent}44;">'
@@ -485,13 +758,14 @@ def page_plantation():
                     f'<div style="font-size:1.6rem;font-weight:800;color:{accent};'
                     f'line-height:1.3;margin-bottom:10px;">{disp_name}</div>'
                     f'<span class="badge {bclass}">'
-                    f'Confidence: {res["conf"]*100:.1f}%</span>'
+                    f'Confidence: {dd_result["conf"]*100:.1f}%</span>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
 
                 spacer(10)
 
+                # Treatment recommendation
                 if not is_healthy:
                     st.markdown(
                         f'<div style="padding:16px 18px;'
@@ -508,11 +782,12 @@ def page_plantation():
                         unsafe_allow_html=True,
                     )
 
-                top3 = res.get("top3", [])
+                # Alternative matches
+                top3 = dd_result.get("top3", [])
                 if len(top3) > 1:
                     alt_rows = ""
                     for alt_class, alt_conf in top3[1:]:
-                        alt_name = alt_class.replace("___", " &#8211; ").replace("_", " ")
+                        alt_name = alt_class.replace("___", " – ").replace("_", " ")
                         alt_pct  = int(alt_conf * 100)
                         alt_rows += (
                             f'<div style="margin-bottom:10px;">'
@@ -529,7 +804,6 @@ def page_plantation():
                             f'</div>'
                             f'</div>'
                         )
-
                     st.markdown(
                         f'<div class="card" style="padding:14px 18px;">'
                         f'<div class="card-title" style="margin-bottom:12px;">'
@@ -538,20 +812,11 @@ def page_plantation():
                         f'</div>',
                         unsafe_allow_html=True,
                     )
-            else:
-                st.markdown(
-                    f'<div class="card" style="text-align:center;padding:80px 20px;">'
-                    f'<div style="font-size:3rem;margin-bottom:14px;">&#128269;</div>'
-                    f'<div style="color:{COLOR_SCHEME["muted"]};font-size:0.95rem;">'
-                    f'Upload a leaf image on the left and click<br>'
-                    f'<strong style="color:{COLOR_SCHEME["title"]};">Analyze Disease</strong>'
-                    f' to see AI results</div>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
+
     else:
         st.error(
-            "Disease model not found. Run `train_disease_model.py` to generate `disease_model.h5`."
+            "Disease model not found. "
+            "Run `train_disease_model.py` to generate `disease_model.h5`."
         )
 
     spacer(24)
